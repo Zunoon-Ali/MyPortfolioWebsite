@@ -1,0 +1,118 @@
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DEVELOPMENT_APPROACH } from '../data/portfolioData';
+import { FiSearch, FiCode, FiLayers, FiCheckSquare } from 'react-icons/fi';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const STEP_COLORS = ['#6366f1', '#06b6d4', '#10b981', '#a855f7'];
+const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
+
+export const Approach: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [activeStep, setActiveStep] = useState<number>(0);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      DEVELOPMENT_APPROACH.forEach((_, idx) => {
+        ScrollTrigger.create({
+          trigger: `#approach-step-${idx}`,
+          start: 'top 65%',
+          end: 'bottom 35%',
+          onEnter: () => setActiveStep(idx),
+          onEnterBack: () => setActiveStep(idx),
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="approach"
+      ref={sectionRef}
+      className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]"
+    >
+      <div className="container">
+        <div className="section-header-inline">
+          <div>
+            <div className="label mb-sm">Disciplined Methodology</div>
+            <h2 className="heading-lg">Step-by-Step Development Lifecycle</h2>
+          </div>
+          <p className="body-md max-w-lg">
+            A battle-tested production lifecycle designed to eliminate blind spots, safeguard data
+            integrity, and deliver on-time commercial results.
+          </p>
+        </div>
+
+        <div className="approach-list-wrap">
+          {DEVELOPMENT_APPROACH.map((step, idx) => {
+            const isActive = activeStep === idx;
+            const color = STEP_COLORS[idx % STEP_COLORS.length];
+            const IconComp = STEP_ICONS[idx % STEP_ICONS.length];
+
+            return (
+              <div
+                key={step.step}
+                id={`approach-step-${idx}`}
+                className={`approach-item ${isActive ? 'approach-active' : ''}`}
+                style={{
+                  borderLeftColor: isActive ? color : 'var(--clr-border)',
+                  background: isActive ? 'rgba(255,255,255,0.03)' : 'transparent',
+                  transition: 'all 0.35s ease-out',
+                }}
+              >
+                <div className="flex items-center gap-md">
+                  <span
+                    className="approach-num font-mono text-2xl font-bold"
+                    style={{ color: isActive ? color : 'var(--clr-txt-muted)' }}
+                  >
+                    {step.step}
+                  </span>
+                  <div
+                    className="p-2 rounded-lg"
+                    style={{
+                      background: isActive ? color : 'rgba(255,255,255,0.05)',
+                      color: isActive ? '#fff' : 'var(--clr-txt-muted)',
+                    }}
+                  >
+                    <IconComp className="text-base" />
+                  </div>
+                </div>
+
+                <div className="approach-content">
+                  <div className="flex items-center justify-between flex-wrap gap-xs mb-xs">
+                    <h3
+                      className="approach-title text-xl font-bold"
+                      style={{ color: isActive ? '#fff' : 'var(--clr-txt-primary)' }}
+                    >
+                      {step.title}
+                    </h3>
+                    {isActive && (
+                      <span
+                        className="mono text-xs px-2 py-0.5 rounded-full font-semibold"
+                        style={{ background: color, color: '#fff' }}
+                      >
+                        CURRENT STAGE
+                      </span>
+                    )}
+                  </div>
+                  <p className="approach-desc body-md text-[var(--clr-txt-secondary)] leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Approach;

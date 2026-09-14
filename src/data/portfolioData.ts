@@ -1,0 +1,532 @@
+import type {
+  PortfolioData,
+  PersonalInfo,
+  FeaturedProject,
+  OtherProject,
+  Capability,
+  TechStackItem,
+  DevelopmentApproach,
+  ParallaxPillar,
+  ClientSolution,
+  WhatICanBuildCategory,
+} from '../types/portfolio';
+
+export const PERSONAL_INFO: PersonalInfo = {
+  name: 'Zunoon Ali',
+  tagline: 'Software Developer for Real Business Problems',
+  shortRole: 'Software Developer',
+  location: 'Karachi, Pakistan',
+  email: 'zunnoon2006@gmail.com',
+  fiverrUrl: 'https://www.fiverr.com/zunoonali2006?public_mode=true',
+  githubUrl: 'https://github.com/Zunoon-Ali',
+  linkedinUrl: 'https://www.linkedin.com/in/muhammad-zunoon-ali',
+  availability: 'Available for Projects & Engineering Roles',
+  statusNote: 'Responding within 24 hours',
+  whatsappNumber: '+92 318 1295499',
+  whatsappUrl: 'https://wa.me/923181295499?text=Hi%20Zunoon%2C%20I%20reviewed%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project.',
+  statement:
+    'I build software that connects technology with business. From internal business systems to customer-facing web applications, I focus on building products that are reliable, maintainable, and designed to grow.',
+};
+
+export const FEATURED_PROJECTS: FeaturedProject[] = [
+  {
+    id: 'wellwest-erp',
+    number: '01',
+    title: 'WellWest ERP',
+    subtitle: 'Enterprise Operations & Inventory Platform',
+    category: 'Business System / ERP',
+    techStack: ['Laravel 11', 'Next.js 14', 'PostgreSQL', 'REST APIs', 'Tailwind CSS'],
+    clientProblem:
+      'A growing enterprise was struggling with fragmented spreadsheets, delayed inventory visibility, and manual order reconciliation across warehouse locations.',
+    solutionDelivered:
+      'Architected a centralized multi-role ERP system with real-time stock sync, role-based access control (RBAC), automated invoice generation, and audit logging.',
+    architectureHighlight:
+      'Stateless Laravel REST API backend powering an SSR-optimized Next.js frontend with PostgreSQL transactional locks preventing stock discrepancies.',
+    role: 'Full-Stack System Architect & Developer',
+    keyFeatures: [
+      'Real-time multi-location warehouse inventory tracking',
+      'Dynamic permission matrix (Admin, Manager, Warehouse Operator, Accountant)',
+      'Automated PDF invoicing, sales order workflows, and audit trail',
+      'Sub-second complex reporting queries via optimized indexing',
+    ],
+    liveUrl: null,
+    githubUrl: 'https://github.com/Zunoon-Ali',
+    badge: 'Enterprise System',
+  },
+  {
+    id: 'vendingsavvy',
+    number: '02',
+    title: 'VendingSavvy',
+    subtitle: 'Smart Vending & Telemetry SaaS Platform',
+    category: 'SaaS & IoT Management',
+    techStack: ['Laravel API', 'Flutter Mobile', 'MySQL', 'Redis', 'WebSockets'],
+    clientProblem:
+      'Vending machine operators lacked real-time visibility into machine downtime, cash shortages, and restocking routes, resulting in lost revenue.',
+    solutionDelivered:
+      'Engineered an end-to-end SaaS backend with telemetry ingestion, alert dispatching, mobile operator sync, and multi-tenant billing.',
+    architectureHighlight:
+      'High-throughput event queue in Redis and Laravel Queues processing machine telemetry bursts without slowing administrative web requests.',
+    role: 'Backend Architect & API Engineer',
+    keyFeatures: [
+      'Machine health monitoring and automated restock alerts',
+      'Operator route dispatch and mobile synchronization via REST APIs',
+      'Multi-tenant tenant isolation and monthly subscription management',
+      'Sales analytics dashboard with revenue trends and item velocity',
+    ],
+    liveUrl: null,
+    githubUrl: 'https://github.com/Zunoon-Ali',
+    badge: 'SaaS Platform',
+  },
+  {
+    id: 'openinghearts',
+    number: '03',
+    title: 'OpeningHearts',
+    subtitle: 'Transparent Humanitarian Donation Platform',
+    category: 'Non-Profit / Fintech',
+    techStack: ['Laravel', 'React', 'Stripe API', 'MySQL', 'Tailwind CSS'],
+    clientProblem:
+      'Donors hesitated to contribute to charity campaigns due to lack of fund tracking, receipt transparency, and complicated checkout flows.',
+    solutionDelivered:
+      'Built a secure, high-trust donation portal with seamless multi-currency checkout, automatic tax-compliant receipts, and campaign milestone tracking.',
+    architectureHighlight:
+      'Stripe Webhook integration with idempotent database transactions guaranteeing zero duplicate charges and immediate donor ledger updates.',
+    role: 'Full-Stack Engineer & Payment Specialist',
+    keyFeatures: [
+      'Frictionless single and recurring donation workflows',
+      'Automated PDF donor certificates and tax receipt generation',
+      'Real-time campaign progress bars and fund distribution breakdowns',
+      'Administrative verification system for humanitarian causes',
+    ],
+    liveUrl: null,
+    githubUrl: 'https://github.com/Zunoon-Ali',
+    badge: 'Web Platform',
+  },
+  {
+    id: 'university-mgmt',
+    number: '04',
+    title: 'CampusCore UMS',
+    subtitle: 'University Management & Student Lifecycle System',
+    category: 'Academic Operations',
+    techStack: ['Laravel', 'React', 'MySQL', 'Bootstrap / Tailwind', 'REST APIs'],
+    clientProblem:
+      'University administration faced bottlenecks during semester enrollments, manual grade approvals, and tuition fee reconciliation across departments.',
+    solutionDelivered:
+      'Designed a unified university management platform handling course scheduling, grade book publishing, fee vouchers, and student portals.',
+    architectureHighlight:
+      'Modular database schema with relational integrity constraints supporting thousands of concurrent student enrollment registrations.',
+    role: 'Lead Developer & Database Architect',
+    keyFeatures: [
+      'Semester course pre-requisite validation and conflict detection',
+      'Faculty grading portals with departmental sign-off approvals',
+      'Student self-service portal for grades, attendance, and fee slips',
+      'Secure role-based views for Registrar, Bursar, Faculty, and Students',
+    ],
+    liveUrl: null,
+    githubUrl: 'https://github.com/Zunoon-Ali',
+    badge: 'Management System',
+  },
+];
+
+export const OTHER_PROJECTS: OtherProject[] = [
+  {
+    title: 'Nova Gaming Hub',
+    description:
+      'Interactive gaming discovery platform with high-performance responsive UI, dynamic search filtering, and fluid GSAP micro-animations.',
+    tech: ['React', 'Tailwind CSS', 'GSAP'],
+    link: 'https://nova-gamiing-hub.netlify.app/',
+  },
+  {
+    title: 'TaskFlow Productivity UI',
+    description:
+      'Responsive productivity management dashboard featuring drag-friendly task states, sticky navigation, and optimized device layouts.',
+    tech: ['React', 'Tailwind CSS', 'State Management'],
+    link: 'https://taskflow-clone.netlify.app/',
+  },
+  {
+    title: 'Kovee GSAP Interactive Experience',
+    description:
+      'Visually arresting desktop landing experience engineered with GSAP timeline sequencing, scroll triggers, and typography choreography.',
+    tech: ['JavaScript', 'GSAP', 'ScrollTrigger'],
+    link: 'https://kove-gsap-desktop-prev.netlify.app/',
+  },
+  {
+    title: 'FocusList Tracker',
+    description:
+      'Minimalist task tracking utility designed with state-based filtering, local persistence, and distraction-free typography.',
+    tech: ['React', 'CSS Modules'],
+    link: 'https://focuslist-track.netlify.app/',
+  },
+];
+
+export const CAPABILITIES: Capability[] = [
+  {
+    id: 'business-apps',
+    number: '01',
+    title: 'Business Applications & ERPs',
+    tagline: 'Operations without bottlenecks',
+    description:
+      'I replace fragmented spreadsheets and manual workflows with unified operational systems, admin portals, and data dashboards tailored specifically to your company\'s processes.',
+    points: [
+      'Multi-tenant ERP and inventory control',
+      'Role-based permission matrices (RBAC)',
+      'Automated invoice and PDF generation',
+      'Executive reporting and operational metrics',
+    ],
+    tech: 'Laravel • PostgreSQL • React • Next.js',
+  },
+  {
+    id: 'backend-apis',
+    number: '02',
+    title: 'API & Backend Architecture',
+    tagline: 'Rock-solid, secure data engines',
+    description:
+      'I build clean, documented RESTful APIs designed for resilience, strict data validation, relational integrity, and high-performance throughput under scale.',
+    points: [
+      'RESTful API design with OpenAPI/Swagger standards',
+      'Token & session authentication (Sanctum, JWT)',
+      'Database schema normalization and indexing',
+      'Background worker queues (Redis, Laravel Queues)',
+    ],
+    tech: 'Laravel • PHP • MySQL • Redis • Docker',
+  },
+  {
+    id: 'modern-web',
+    number: '03',
+    title: 'Modern Web Interfaces',
+    tagline: 'Fast, accessible, client-focused frontends',
+    description:
+      'I craft frontend interfaces that load quickly, look state-of-the-art, and convert visitors into clients through fluid micro-interactions and rigorous responsiveness.',
+    points: [
+      'Component-driven React and Next.js applications',
+      'Performance optimization (Core Web Vitals)',
+      'Pixel-perfect translation from Figma/design systems',
+      'Accessible, keyboard-friendly semantic markup',
+    ],
+    tech: 'React • Next.js • TypeScript • CSS Architecture',
+  },
+  {
+    id: 'saas-products',
+    number: '04',
+    title: 'SaaS Product Development',
+    tagline: 'From concept to scalable subscription software',
+    description:
+      'I help founders and businesses turn MVP ideas into production-ready software with subscription billing, tenant isolation, and client onboarding flows.',
+    points: [
+      'Multi-tenant data partitioning and security',
+      'Stripe and payment gateway integration',
+      'Webhook event handlers and billing cycles',
+      'User onboarding, invitations, and team workspaces',
+    ],
+    tech: 'Laravel • Next.js • Stripe • Redis',
+  },
+  {
+    id: 'app-modernization',
+    number: '05',
+    title: 'Application Modernization & Debugging',
+    tagline: 'Revitalize and stabilize existing codebases',
+    description:
+      'Inherited messy legacy code or sluggish database queries? I audit, refactor, and stabilize production applications without causing costly downtime.',
+    points: [
+      'Slow database query diagnosis and indexing',
+      'Legacy PHP/Laravel refactoring to modern versions',
+      'Security patch remediation and vulnerability fixes',
+      'Modular decoupling for easier team maintenance',
+    ],
+    tech: 'PHP 8.x • MySQL Optimization • Git • CI/CD',
+  },
+  {
+    id: 'automation-python',
+    number: '06',
+    title: 'Automation & Python Utilities',
+    tagline: 'Automate repetitive data and operational tasks',
+    description:
+      'I build automated Python scripts and background pipelines to scrape data, process bulk files, sync disparate tools, and integrate modern AI workflows.',
+    points: [
+      'Automated web scraping and structured extraction',
+      'Data ingestion, cleaning, and ETL pipelines',
+      'Scheduled cron background workers',
+      'Third-party API synchronization and webhooks',
+    ],
+    tech: 'Python • Pandas • Requests / BeautifulSoup • Cron',
+  },
+];
+
+export const TECH_STACK: TechStackItem[] = [
+  {
+    name: 'Laravel',
+    category: 'Backend & Architecture',
+    level: 'Primary Specialization',
+    description:
+      'My primary choice for reliable backend engineering: Eloquent ORM, robust routing, background jobs, database migrations, Sanctum auth, and clean service layers.',
+    badge: 'Core Stack',
+  },
+  {
+    name: 'React',
+    category: 'Frontend Engineering',
+    level: 'Primary Specialization',
+    description:
+      'Building modular, reactive user interfaces with clean state management, reusable component libraries, custom hooks, and smooth animation hooks.',
+    badge: 'Core Stack',
+  },
+  {
+    name: 'Next.js',
+    category: 'Full-Stack Web',
+    level: 'Primary Specialization',
+    description:
+      'Server-side rendering, static generation, API routes, fast routing, and SEO optimization for consumer portals and client-facing platforms.',
+    badge: 'Core Stack',
+  },
+  {
+    name: 'PHP',
+    category: 'Server Programming',
+    level: 'Core Language',
+    description:
+      'Modern PHP 8.x with strict typing, OOP design patterns, dependency injection, and performant server-side execution.',
+    badge: 'Core Stack',
+  },
+  {
+    name: 'Python',
+    category: 'Data & Automation',
+    level: 'Expanding Focus',
+    description:
+      'Building automated scrapers, backend data processing pipelines, operational utilities, and emerging AI/API automation workflows.',
+    badge: 'Growing Focus',
+  },
+  {
+    name: 'TypeScript / JS',
+    category: 'Language',
+    level: 'Daily Driver',
+    description:
+      'Modern ESNext and TypeScript for robust type safety, cleaner team collaboration, and eliminating runtime bugs in complex web applications.',
+    badge: 'Core Stack',
+  },
+  {
+    name: 'PostgreSQL',
+    category: 'Database',
+    level: 'Relational Storage',
+    description:
+      'Advanced relational database design, JSONB fields, transactional integrity, optimized indexing, and robust constraint guarantees.',
+    badge: 'Database',
+  },
+  {
+    name: 'MySQL',
+    category: 'Database',
+    level: 'Relational Storage',
+    description:
+      'Schema normalization, query tuning, EXPLAIN optimization, and high-concurrency relational data management for enterprise applications.',
+    badge: 'Database',
+  },
+  {
+    name: 'REST APIs',
+    category: 'Integration',
+    level: 'Core Competency',
+    description:
+      'Designing standardized, versioned, predictable endpoints with consistent JSON envelopes, HTTP status codes, and rate limiting.',
+    badge: 'Architecture',
+  },
+  {
+    name: 'Redis',
+    category: 'Performance',
+    level: 'Caching & Queues',
+    description:
+      'In-memory caching of high-frequency queries, session storage, rate limiting, and reliable asynchronous job queues.',
+    badge: 'Infrastructure',
+  },
+  {
+    name: 'Docker',
+    category: 'DevOps',
+    level: 'Containers',
+    description:
+      'Containerizing applications for consistent local development and predictable production deployment across environments.',
+    badge: 'DevOps',
+  },
+  {
+    name: 'Git & GitHub',
+    category: 'Version Control',
+    level: 'Standard Practice',
+    description:
+      'Clean commit hygiene, feature branching, pull request workflows, and collaborative codebase maintenance.',
+    badge: 'Tooling',
+  },
+];
+
+export const DEVELOPMENT_APPROACH: DevelopmentApproach[] = [
+  {
+    step: '01',
+    phase: 'Understand',
+    title: 'Discovery & Business Goals',
+    description:
+      'Before writing a line of code, I analyze your actual operational bottleneck, user personas, business metrics, and workflow requirements.',
+    deliverable: 'Clear functional spec & scope outline',
+  },
+  {
+    step: '02',
+    phase: 'Plan',
+    title: 'Architecture & Data Schema',
+    description:
+      'I map out database entities, relational models, API contracts, security permissions, and interface wireframes to prevent costly rewrites.',
+    deliverable: 'Entity relationship diagram (ERD) & API specs',
+  },
+  {
+    step: '03',
+    phase: 'Build',
+    title: 'Full-Stack Development',
+    description:
+      'I develop the backend API endpoints, database migrations, and responsive frontend components in iterative milestones with clean, readable code.',
+    deliverable: 'Functional staged builds & regular updates',
+  },
+  {
+    step: '04',
+    phase: 'Test',
+    title: 'Validation & Edge Cases',
+    description:
+      'Rigorous testing of auth flows, form edge cases, mobile responsiveness, query performance, and error handling across multiple viewports.',
+    deliverable: 'Tested application with zero critical flaws',
+  },
+  {
+    step: '05',
+    phase: 'Deploy',
+    title: 'Production Launch & Hardening',
+    description:
+      'Configuring production environments, SSL, environment secrets, database backup routines, and automated deployment pipelines.',
+    deliverable: 'Live, hardened production release',
+  },
+  {
+    step: '06',
+    phase: 'Improve',
+    title: 'Monitoring & Evolution',
+    description:
+      'Post-launch monitoring, performance checks, user feedback adjustments, and ongoing feature enhancements as your business scales.',
+    deliverable: 'Continuous reliability & peace of mind',
+  },
+];
+
+export const PARALLAX_PILLARS: ParallaxPillar[] = [
+  { label: 'Backend Architecture', speed: -0.3, tag: 'Reliability' },
+  { label: 'RESTful APIs', speed: 0.4, tag: 'Connectivity' },
+  { label: 'Frontend Systems', speed: -0.2, tag: 'User Experience' },
+  { label: 'Business Logic', speed: 0.35, tag: 'Process Automation' },
+  { label: 'Database Design', speed: -0.45, tag: 'Data Integrity' },
+  { label: 'SaaS Multi-Tenancy', speed: 0.25, tag: 'Scalability' },
+  { label: 'Authentication & RBAC', speed: -0.35, tag: 'Security' },
+  { label: 'Performance & Caching', speed: 0.4, tag: 'Speed' },
+];
+
+export const CLIENT_SOLUTIONS: ClientSolution[] = [
+  {
+    title: 'Custom Business Systems & ERPs',
+    detail:
+      'Ditch fragmented tools for a unified portal that tracks orders, inventory, and staff operations in real time.',
+  },
+  {
+    title: 'SaaS MVP Development',
+    detail:
+      'Turn your software idea into a functional, validated product ready to onboard paying customers.',
+  },
+  {
+    title: 'API Development & Third-Party Integration',
+    detail:
+      'Connect payment gateways, CRMs, logistics APIs, and internal services into seamless data flows.',
+  },
+  {
+    title: 'Codebase Modernization & Fixes',
+    detail:
+      'Upgrade legacy PHP/Laravel versions, accelerate slow database queries, and fix persistent bugs.',
+  },
+];
+
+export const WHAT_I_CAN_BUILD: WhatICanBuildCategory[] = [
+  {
+    id: 'websites-ecommerce',
+    icon: '🛒',
+    title: 'Websites & E-commerce',
+    tagline: 'Digital presence that sells',
+    services: [
+      { label: 'WordPress Website', description: 'Professional CMS-powered websites with custom themes, plugins, and SEO optimization.' },
+      { label: 'Custom WordPress Development', description: 'Bespoke WordPress themes, custom post types, and plugin development from scratch.' },
+      { label: 'WooCommerce Store', description: 'Full-featured product catalogs, cart flows, order management, and payment gateways.' },
+      { label: 'Shopify Store Setup', description: 'Launch-ready Shopify stores with products, collections, shipping, and payment configuration.' },
+      { label: 'Custom Shopify Theme', description: 'Handcrafted Shopify themes built in Liquid for unique brand experiences.' },
+      { label: 'Shopify Customization', description: 'Custom sections, apps, and theme modifications for existing Shopify storefronts.' },
+      { label: 'HTML / CSS Website', description: 'Fast, lightweight static websites with clean markup, animations, and pixel-perfect design.' },
+    ],
+    supportingTech: ['WordPress', 'WooCommerce', 'Shopify', 'Liquid', 'PHP', 'HTML', 'CSS', 'JavaScript'],
+  },
+  {
+    id: 'web-applications',
+    icon: '⚡',
+    title: 'Web Applications',
+    tagline: 'Powerful, scalable app architectures',
+    services: [
+      { label: 'React.js Application', description: 'Component-driven SPAs with reusable UI systems, state management, and API integration.' },
+      { label: 'Next.js Application', description: 'SEO-optimized, SSR and SSG Next.js apps with API routes and high performance.' },
+      { label: 'Laravel Application', description: 'Full MVC Laravel applications with clean routing, Eloquent ORM, and authentication.' },
+      { label: 'PHP Development', description: 'Custom PHP backend development with modern OOP practices and database integration.' },
+      { label: 'REST API Development', description: 'Versioned, documented RESTful APIs with authentication, rate limiting, and error handling.' },
+      { label: 'Admin Panel / Dashboard', description: 'Data-rich admin panels with charts, tables, filters, and role-based access.' },
+      { label: 'Authentication Systems', description: 'Secure login, registration, 2FA, OAuth, and session management implementations.' },
+    ],
+    supportingTech: ['React', 'Next.js', 'Laravel', 'PHP', 'TypeScript', 'REST APIs', 'JWT', 'Sanctum'],
+  },
+  {
+    id: 'business-systems',
+    icon: '🏢',
+    title: 'Business Systems',
+    tagline: 'Software that runs your operations',
+    services: [
+      { label: 'ERP System', description: 'Integrated enterprise resource planning covering inventory, sales, purchasing, and HR workflows.' },
+      { label: 'POS System', description: 'Point-of-sale systems with real-time stock deduction, receipt printing, and daily reconciliation.' },
+      { label: 'Inventory Management', description: 'Track stock levels, reorder triggers, multi-warehouse transfers, and goods receipts.' },
+      { label: 'Order Management System', description: 'End-to-end order lifecycle from creation to fulfillment, tracking, and invoicing.' },
+      { label: 'SaaS Application', description: 'Subscription-based multi-tenant platforms with billing, onboarding, and role management.' },
+      { label: 'CRM-style Application', description: 'Client relationship management with deal pipelines, contact tracking, and follow-up workflows.' },
+      { label: 'Role-Based Systems', description: 'Complex permission matrices with granular access control across multiple user roles.' },
+    ],
+    supportingTech: ['Laravel', 'PostgreSQL', 'MySQL', 'React', 'Next.js', 'Redis', 'Stripe'],
+  },
+  {
+    id: 'automation',
+    icon: '🤖',
+    title: 'Automation & Integrations',
+    tagline: 'Eliminate manual, repetitive work',
+    services: [
+      { label: 'n8n Automation', description: 'Visual workflow automation connecting apps, APIs, and databases without repetitive manual steps.' },
+      { label: 'API Integration', description: 'Connect third-party services (payment gateways, CRMs, ERPs, logistics) into unified pipelines.' },
+      { label: 'Business Workflow Automation', description: 'Automate approval chains, notifications, data syncing, and scheduled reports.' },
+      { label: 'Python Automation', description: 'Custom Python scripts for file processing, scheduled tasks, and data transformation.' },
+      { label: 'Web Scraping / Data Processing', description: 'Structured data extraction from websites with cleaning, deduplication, and export.' },
+      { label: 'AI-Assisted Workflows', description: 'Integrate OpenAI, LangChain, or other AI services into existing business workflows.' },
+      { label: 'Third-Party Integrations', description: 'Stripe, Twilio, SendGrid, Slack, HubSpot, and hundreds of other service connections.' },
+    ],
+    supportingTech: ['Python', 'n8n', 'REST APIs', 'Webhooks', 'Laravel Queues', 'Redis', 'OpenAI'],
+  },
+  {
+    id: 'existing-projects',
+    icon: '🔧',
+    title: 'Existing Projects',
+    tagline: 'Fix, improve, and modernize',
+    services: [
+      { label: 'Bug Fixing & Debugging', description: 'Methodical root-cause investigation and permanent resolution of production bugs.' },
+      { label: 'Performance Optimization', description: 'Database query tuning, caching strategies, and frontend bundle optimization.' },
+      { label: 'Website Redesign', description: 'Visual and structural refresh of existing websites for modern UX and brand alignment.' },
+      { label: 'Feature Development', description: 'Add new capabilities to an existing codebase cleanly without breaking existing flows.' },
+      { label: 'Code Refactoring', description: 'Modular restructuring of messy legacy code without functional regressions.' },
+      { label: 'Website Maintenance', description: 'Ongoing updates, security patches, dependency upgrades, and monitoring.' },
+      { label: 'WordPress / Shopify Fixes', description: 'Plugin conflicts, broken layouts, slow load times, and checkout issues resolved.' },
+    ],
+    supportingTech: ['PHP', 'Laravel', 'MySQL', 'WordPress', 'Shopify', 'React', 'Performance Profiling'],
+  },
+];
+
+// Assembled full portfolio data object
+export const PORTFOLIO_DATA: PortfolioData = {
+  personalInfo: PERSONAL_INFO,
+  featuredProjects: FEATURED_PROJECTS,
+  otherProjects: OTHER_PROJECTS,
+  capabilities: CAPABILITIES,
+  techStack: TECH_STACK,
+  developmentApproach: DEVELOPMENT_APPROACH,
+  parallaxPillars: PARALLAX_PILLARS,
+  clientSolutions: CLIENT_SOLUTIONS,
+  whatICanBuild: WHAT_I_CAN_BUILD,
+};

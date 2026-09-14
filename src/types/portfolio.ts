@@ -1,0 +1,115 @@
+// ==========================================================================
+// PORTFOLIO DOMAIN TYPES
+// ==========================================================================
+
+export interface PersonalInfo {
+  name: string;
+  tagline: string;
+  shortRole: string;
+  location: string;
+  email: string;
+  phone?: string;
+  fiverrUrl: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  availability: string;
+  statusNote?: string;
+  whatsappUrl?: string;
+  whatsappNumber?: string;
+  statement: string;
+}
+
+export interface FeaturedProject {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  techStack: string[];
+  clientProblem: string;
+  solutionDelivered: string;
+  architectureHighlight: string;
+  role: string;
+  keyFeatures: string[];
+  liveUrl: string | null;
+  githubUrl: string;
+  badge: string;
+}
+
+export interface OtherProject {
+  title: string;
+  description: string;
+  tech: string[];
+  link: string;
+}
+
+export interface Capability {
+  id: string;
+  number: string;
+  title: string;
+  tagline: string;
+  description: string;
+  points: string[];
+  tech: string;
+}
+
+export interface TechStackItem {
+  name: string;
+  category: string;
+  level: string;
+  description: string;
+  badge: string;
+}
+
+export interface DevelopmentApproach {
+  step: string;
+  phase: string;
+  title: string;
+  description: string;
+  deliverable: string;
+}
+
+export interface ParallaxPillar {
+  label: string;
+  speed: number;
+  tag: string;
+}
+
+export interface ClientSolution {
+  title: string;
+  detail: string;
+}
+
+// ==========================================================================
+// WHAT I CAN BUILD — Service-oriented categories
+// ==========================================================================
+
+export interface ServiceItem {
+  label: string;
+  description: string;
+}
+
+export interface WhatICanBuildCategory {
+  id: string;
+  icon: string;
+  title: string;
+  tagline: string;
+  services: ServiceItem[];
+  supportingTech: string[];
+}
+
+// ==========================================================================
+// FULL PORTFOLIO DATA SHAPE
+// ==========================================================================
+
+export interface PortfolioData {
+  personalInfo: PersonalInfo;
+  featuredProjects: FeaturedProject[];
+  otherProjects: OtherProject[];
+  capabilities: Capability[];
+  techStack: TechStackItem[];
+  developmentApproach: DevelopmentApproach[];
+  parallaxPillars: ParallaxPillar[];
+  clientSolutions: ClientSolution[];
+  whatICanBuild: WhatICanBuildCategory[];
+}

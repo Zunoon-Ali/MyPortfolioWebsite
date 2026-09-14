@@ -1,0 +1,117 @@
+import React, { useEffect } from 'react';
+import { usePortfolioStore } from '../store/portfolioStore';
+
+export const ProjectModal: React.FC = () => {
+  const { selectedProject, closeProject, quickInquireService } = usePortfolioStore();
+
+  useEffect(() => {
+    if (!selectedProject) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeProject();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedProject, closeProject]);
+
+  if (!selectedProject) return null;
+
+  const handleInquireAboutSimilar = () => {
+    closeProject();
+    quickInquireService(selectedProject.title);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={closeProject}>
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="modal-header">
+          <div>
+            <div className="flex items-center gap-sm mb-xs">
+              <span className="badge badge-accent">{selectedProject.badge}</span>
+              <span className="mono text-xs text-muted">{selectedProject.category}</span>
+            </div>
+            <h2 className="heading-md">{selectedProject.title}</h2>
+            <p className="body-sm text-[var(--clr-accent-2)] mt-xs">{selectedProject.subtitle}</p>
+          </div>
+
+          <button onClick={closeProject} className="modal-close" aria-label="Close modal">
+            ✕
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="modal-body">
+          {/* Problem & Solution */}
+          <div className="grid-2">
+            <div className="card card-inner">
+              <h3 className="modal-section-label text-rose-400">The Problem</h3>
+              <p className="body-sm">{selectedProject.clientProblem}</p>
+            </div>
+
+            <div className="card card-inner">
+              <h3 className="modal-section-label text-emerald-400">The Solution Delivered</h3>
+              <p className="body-sm">{selectedProject.solutionDelivered}</p>
+            </div>
+          </div>
+
+          {/* Architecture Highlight */}
+          <div className="modal-arch-block">
+            <h3 className="modal-section-label">Architecture & Engineering Highlight</h3>
+            <p className="modal-section-text">{selectedProject.architectureHighlight}</p>
+          </div>
+
+          {/* Key Deliverables */}
+          <div>
+            <h3 className="modal-section-label">Key Deliverables & Features</h3>
+            <ul className="modal-feature-list">
+              {selectedProject.keyFeatures.map((feat, idx) => (
+                <li key={idx} className="modal-feature-item">
+                  <span className="modal-feature-icon" aria-hidden="true">
+                    ✓
+                  </span>
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Tech Stack */}
+          <div>
+            <h3 className="modal-section-label">Technology Stack</h3>
+            <div className="flex flex-wrap gap-xs">
+              {selectedProject.techStack.map((tech) => (
+                <span key={tech} className="project-tech-tag">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="modal-actions">
+            <button onClick={handleInquireAboutSimilar} className="btn btn-primary btn-sm">
+              Inquire About a Similar Project →
+            </button>
+            {selectedProject.githubUrl && (
+              <a
+                href={selectedProject.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                GitHub Profile ↗
+              </a>
+            )}
+            <button onClick={closeProject} className="btn btn-secondary btn-sm">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProjectModal;
