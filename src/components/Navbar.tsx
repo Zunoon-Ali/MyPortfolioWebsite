@@ -19,7 +19,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState<boolean>(false);
-  const [scrolling, setScrolling] = useState<boolean>(false);
+  const [navHidden, setNavHidden] = useState<boolean>(false);
   const { activeSection, setActiveSection, isNavOpen, toggleNav, closeNav } =
     usePortfolioStore();
   const { personalInfo, navigation } = usePortfolioContent();
@@ -28,27 +28,36 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
     : NAV_LINKS, [navigation]);
 
   useEffect(() => {
-    let scrollTimer: ReturnType<typeof setTimeout>;
+    let previousY = window.scrollY;
+    let ticking = false;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-      setScrolling(true);
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => setScrolling(false), 160);
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        const delta = currentY - previousY;
+        setScrolled(currentY > 20);
+        // Hide only during intentional downward travel. Small trackpad/wheel jitter
+        // no longer makes the header flash in and out.
+        if (isNavOpen || currentY < 100 || delta < -4) setNavHidden(false);
+        else if (delta > 7 && currentY > 160) setNavHidden(true);
+        previousY = currentY;
 
-      // Scrollspy
-      const scrollPos = window.scrollY + 200;
-      for (let i = links.length - 1; i >= 0; i--) {
-        const el = document.getElementById(links[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(links[i].id);
-          break;
+        const scrollPos = currentY + 200;
+        for (let i = links.length - 1; i >= 0; i--) {
+          const el = document.getElementById(links[i].id);
+          if (el && el.offsetTop <= scrollPos) {
+            setActiveSection(links[i].id);
+            break;
+          }
         }
-      }
+        ticking = false;
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', handleScroll); clearTimeout(scrollTimer); };
-  }, [setActiveSection, links]);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [setActiveSection, links, isNavOpen]);
 
   const scrollTo = (id: string) => {
     closeNav();
@@ -66,7 +75,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${scrolling ? 'scrolling' : ''}`}>
+      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${navHidden ? 'nav-hidden' : ''}`}>
         <div className="navbar-inner">
           {/* Logo with /assets/logo.png */}
           <button

@@ -24,26 +24,36 @@ export const DiagonalMarquee: React.FC = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const ctx = gsap.context(() => {
-      gsap.set([trackRef1.current, trackRef2.current], { '--marquee-speed': 1 });
+      gsap.set([trackRef1.current, trackRef2.current], { x: 0 });
 
       if (prefersReducedMotion) return;
 
-      // CSS owns the seamless loop; GSAP only eases its speed from ScrollTrigger.
-      // This keeps the words visible and moving even before ScrollTrigger refreshes.
-      const upperSpeed = gsap.quickTo(trackRef1.current, '--marquee-speed', { duration: 0.35, ease: 'power2.out' });
-      const lowerSpeed = gsap.quickTo(trackRef2.current, '--marquee-speed', { duration: 0.35, ease: 'power2.out' });
-      const setSpeed = (speed: number) => { upperSpeed(speed); lowerSpeed(speed); };
+      // GSAP owns the loop, so transforms cannot conflict with a CSS keyframe.
+      // ScrollTrigger changes timeScale and direction: down scroll advances,
+      // up scroll reverses, and the duplicated track makes the loop seamless.
+      const tracks = [trackRef1.current!, trackRef2.current!];
+      const loops = tracks.map((track, index) => gsap.to(track, {
+        xPercent: -50,
+        duration: index === 0 ? 26 : 30,
+        ease: 'none',
+        repeat: -1,
+        paused: true,
+      }));
+      const setMotion = (direction: number, velocity = 0) => {
+        const scale = gsap.utils.clamp(0.75, 2.4, 0.75 + Math.abs(velocity) / 1800);
+        loops.forEach((loop, index) => loop.timeScale(scale * direction * (index === 1 ? -1 : 1)));
+      };
       ScrollTrigger.create({
         trigger: marqueeRef.current,
         start: 'top bottom',
         end: 'bottom top',
+        onEnter: () => loops.forEach((loop) => loop.play()),
+        onEnterBack: () => loops.forEach((loop) => loop.play()),
+        onLeave: () => { setMotion(1); loops.forEach((loop) => loop.pause()); },
+        onLeaveBack: () => { setMotion(-1); loops.forEach((loop) => loop.pause()); },
         onUpdate: (self) => {
-          const velocity = self.getVelocity();
-          const scrollSpeed = gsap.utils.clamp(1, 2.8, 1 + Math.abs(velocity) / 950);
-          setSpeed(scrollSpeed);
+          setMotion(self.direction || 1, self.getVelocity());
         },
-        onLeave: () => setSpeed(1),
-        onLeaveBack: () => setSpeed(1),
       });
       ScrollTrigger.refresh();
     }, marqueeRef);
