@@ -19,8 +19,6 @@ const SECTIONS = [
   { id: 'faqs', label: 'FAQs', key: 'faqs', kind: 'list' },
   { id: 'blogPosts', label: 'Journal', key: 'blogPosts', kind: 'list' },
   { id: 'navigation', label: 'Navigation', key: 'navigation', kind: 'list' },
-  { id: 'theme', label: 'Theme', key: 'theme', kind: 'object' },
-  { id: 'footer', label: 'Footer', key: 'footer', kind: 'object' },
 ] as const;
 
 const defaults: Content = {
@@ -35,7 +33,7 @@ const defaults: Content = {
   developmentApproach: PORTFOLIO_DATA.developmentApproach,
   testimonials: PORTFOLIO_DATA.testimonials ?? [],
   faqs: PORTFOLIO_DATA.faqs ?? [],
-  blogPosts: [], navigation: PORTFOLIO_DATA.navigation ?? [], theme: {}, footer: {},
+  blogPosts: [], navigation: PORTFOLIO_DATA.navigation ?? [],
 };
 
 const fieldsBySection: Record<string, string[]> = {
@@ -46,7 +44,6 @@ const fieldsBySection: Record<string, string[]> = {
   techStack: ['name', 'category', 'level', 'description', 'badge'], services: ['title', 'tagline', 'icon', 'supportingTech', 'services'],
   developmentApproach: ['step', 'phase', 'title', 'description', 'deliverable'], testimonials: ['name', 'role', 'company', 'quote', 'image'],
   faqs: ['question', 'answer'], blogPosts: ['title', 'slug', 'excerpt', 'coverImage', 'body', 'status'], navigation: ['label', 'href'],
-  theme: ['accent', 'background', 'surface', 'text'], footer: ['headline', 'description', 'copyright', 'email'],
 };
 
 const humanize = (key: string) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
@@ -136,7 +133,7 @@ export default function AdminEditor() {
         {mode === 'forgot' && <><label>Admin email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your admin email" /></label><button className="btn btn-primary" disabled={busy} onClick={() => void requestReset()}>Send reset code</button><button className="admin-text-button" onClick={() => setMode('login')}>Back to sign in</button></>}
         {mode === 'reset' && <><label>Reset code<input inputMode="numeric" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit code" /></label><label>New password<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" /></label><button className="btn btn-primary" disabled={busy} onClick={() => void confirmReset()}>Update password</button><button className="admin-text-button" onClick={() => setMode('login')}>Back to sign in</button></>}
       </div></section> : <>
-      <section className="admin-workspace"><aside className="admin-sidebar"><div className="admin-sidebar-title"><span>CONTENT</span><span>15</span></div>{SECTIONS.map((item) => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setAdvanced(false); }}><span>{item.label}</span><small>{item.kind === 'list' ? (content[item.key]?.length ?? 0) : 'Edit'}</small></button>)}<div className="admin-sidebar-foot"><span className="admin-status-dot"/> Connected to portfolio CMS</div></aside>
+      <section className="admin-workspace"><aside className="admin-sidebar"><div className="admin-sidebar-title"><span>CONTENT</span><span>{SECTIONS.length}</span></div>{SECTIONS.map((item) => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setAdvanced(false); }}><span>{item.label}</span><small>{item.kind === 'list' ? (content[item.key]?.length ?? 0) : 'Edit'}</small></button>)}<div className="admin-sidebar-foot"><span className="admin-status-dot"/> Connected to portfolio CMS</div></aside>
         <section className="admin-content-panel"><div className="admin-panel-heading"><div><p className="label">CONTENT / {selected.id.toUpperCase()}</p><h2>{selected.label}</h2></div><div className="admin-panel-actions"><button className="btn btn-secondary" onClick={() => { setRaw(JSON.stringify(content, null, 2)); setAdvanced((value) => !value); }}>{advanced ? 'Visual editor' : 'Advanced JSON'}</button><button className="btn btn-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save changes ↗'}</button></div></div>
           {advanced ? <div className="admin-advanced"><p>Advanced mode edits the same saved content as the visual editor.</p><textarea className="admin-editor" spellCheck={false} value={raw} onChange={(e) => setRaw(e.target.value)} /><button className="btn btn-secondary" onClick={() => { try { const parsed = JSON.parse(raw); if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error(); setContent(parsed); setAdvanced(false); setMessage('JSON applied to the editor. Save to publish it.'); } catch { setMessage('JSON must be a valid object before applying.'); } }}>Apply JSON</button></div> : selected.kind === 'object' ? <div className="admin-fields-grid">{(fieldsBySection[section] ?? Object.keys(content[selected.key] ?? {})).map((key) => <label className="admin-field" key={key}><span>{humanize(key)}</span>{key === 'statement' || key === 'description' ? <textarea value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} /> : <input value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} placeholder={`Enter ${humanize(key).toLowerCase()}`} />}</label>)}</div> : <>
             {items.length === 0 && <div className="admin-empty"><span>↗</span><h3>No {selected.label.toLowerCase()} yet</h3><p>Add an item below; it will appear here as a draft until published.</p></div>}
