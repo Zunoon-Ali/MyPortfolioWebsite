@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioStore } from '../store/portfolioStore';
 
 function publicImageUrl(value: string) {
@@ -26,16 +27,34 @@ export const ProjectModal: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedProject, closeProject]);
 
-  if (!selectedProject) return null;
-
   const handleInquireAboutSimilar = () => {
+    if (!selectedProject) return;
     closeProject();
     quickInquireService(selectedProject.title);
   };
 
   return (
-    <div className="modal-overlay" onClick={closeProject}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {selectedProject ? <motion.div
+        key={selectedProject.id}
+        className="modal-overlay"
+        onClick={closeProject}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+      >
+      <motion.div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, y: 22, scale: 0.985, filter: 'blur(4px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: 12, scale: 0.99, filter: 'blur(3px)' }}
+        transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
+      >
         {/* Header */}
         <div className="modal-header">
           <div>
@@ -43,7 +62,7 @@ export const ProjectModal: React.FC = () => {
               <span className="badge badge-accent">{selectedProject.badge}</span>
               <span className="mono text-xs text-muted">{selectedProject.category}</span>
             </div>
-            <h2 className="heading-md">{selectedProject.title}</h2>
+            <h2 className="heading-md" id="project-modal-title">{selectedProject.title}</h2>
             <p className="body-sm text-[var(--clr-accent-2)] mt-xs">{selectedProject.subtitle}</p>
           </div>
 
@@ -128,8 +147,9 @@ export const ProjectModal: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+      </motion.div> : null}
+    </AnimatePresence>
   );
 };
 

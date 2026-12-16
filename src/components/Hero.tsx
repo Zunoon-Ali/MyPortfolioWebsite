@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { HeroPortraitLens } from './HeroPortraitLens';
+import { HeroAmbientCanvas } from './HeroAmbientCanvas';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 
@@ -100,6 +101,7 @@ export const Hero: React.FC<HeroProps> = ({ loadingComplete = true }) => {
       {/* Ambient background lighting */}
       <div className="hero-bg-glow" aria-hidden="true" />
       <div className="hero-grid-pattern" aria-hidden="true" />
+      <HeroAmbientCanvas />
 
       <div className="container hero-content">
         <div className="hero-grid-layout">

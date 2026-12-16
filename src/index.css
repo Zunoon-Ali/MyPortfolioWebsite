@@ -3921,6 +3921,10 @@ a {
 .portfolio-root .navbar { border-color: var(--clr-border-2); background: color-mix(in srgb, var(--clr-bg) 86%, transparent); box-shadow: 0 12px 42px rgba(4,12,20,.12); }
 .portfolio-root[data-theme='light'] .navbar { background: color-mix(in srgb, var(--clr-bg) 88%, transparent); }
 .portfolio-root .hero { overflow: clip; }
+.portfolio-root .hero-ambient-canvas { position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none; opacity:.64; }
+.portfolio-root .hero-ambient-canvas canvas { display:block; width:100%; height:100%; }
+.portfolio-root .hero-grid-pattern { z-index:0; opacity:.58; }
+.portfolio-root .hero-content { z-index:1; }
 .portfolio-root .hero-bg-glow { opacity: .82; }
 .portfolio-root .hero-title-monumental { text-wrap: balance; }
 .portfolio-root .hero-portrait-wrapper { filter: drop-shadow(0 28px 60px rgba(4,12,20,.2)); }
