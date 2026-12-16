@@ -11,9 +11,7 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
 
   useEffect(() => {
     const steps = [
-      { p: 25, msg: 'INITIALIZING ARCHITECTURE CORE' },
-      { p: 55, msg: 'LOADING ENTERPRISE MODULES' },
-      { p: 85, msg: 'ESTABLISHING SECURE PROTOCOLS' },
+      { p: 45, msg: 'INITIALIZING ARCHITECTURE CORE' },
       { p: 100, msg: 'SYSTEM ACTIVE // READY' },
     ];
 
@@ -25,9 +23,9 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
           setTimeout(() => {
             setVisible(false);
             onComplete();
-          }, 450);
+          }, 220);
         }
-      }, (idx + 1) * 320)
+      }, (idx + 1) * 140)
     );
 
     return () => timeouts.forEach((t) => clearTimeout(t));

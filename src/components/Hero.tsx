@@ -1,15 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { PERSONAL_INFO } from '../data/portfolioData';
 import { HeroPortraitLens } from './HeroPortraitLens';
-import { FaWhatsapp } from 'react-icons/fa6';
-import { FiArrowDown, FiArrowUpRight, FiLayers, FiShield, FiZap, FiClock } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 
-export const Hero: React.FC = () => {
+interface HeroProps {
+  loadingComplete?: boolean;
+}
+
+export const Hero: React.FC<HeroProps> = ({ loadingComplete = true }) => {
+  const { personalInfo, techStack } = usePortfolioContent();
   const heroRef = useRef<HTMLElement | null>(null);
   const btnWorkRef = useRef<HTMLButtonElement | null>(null);
-  const btnInquireRef = useRef<HTMLButtonElement | null>(null);
-  const btnWhatsAppRef = useRef<HTMLAnchorElement | null>(null);
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -20,40 +22,37 @@ export const Hero: React.FC = () => {
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !heroRef.current) return;
+    if (!loadingComplete) return;
 
+    const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
       // Staggered text & badge entrance
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       tl.fromTo(
         '.gsap-hero-pill',
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, delay: 0.1 }
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, delay: 0.15 }
       )
         .fromTo(
-          '.gsap-hero-title',
-          { y: 35, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8 },
-          '-=0.3'
+          '.hero-title-line',
+          { yPercent: 110, opacity: 0, filter: 'blur(9px)' },
+          { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.9, stagger: 0.14 },
+          '-=0.25'
         )
         .fromTo(
           '.gsap-hero-sub',
-          { y: 25, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 },
-          '-=0.4'
-        )
-        .fromTo(
-          '.gsap-hero-actions',
           { y: 20, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.6 },
           '-=0.3'
         )
         .fromTo(
-          '.gsap-hero-stat',
-          { scale: 0.9, opacity: 0, y: 15 },
-          { scale: 1, opacity: 1, y: 0, duration: 0.5, stagger: 0.08 },
-          '-=0.2'
-        );
+          '.gsap-hero-actions',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5 },
+          '-=0.25'
+        )
+        .fromTo('.hero-tech-note', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, '-=0.15');
 
       // Magnetic hover physics for buttons
       const applyMagnetic = (element: HTMLElement | null) => {
@@ -84,15 +83,17 @@ export const Hero: React.FC = () => {
 
         element.addEventListener('mousemove', onMouseMove);
         element.addEventListener('mouseleave', onMouseLeave);
+        cleanups.push(() => {
+          element.removeEventListener('mousemove', onMouseMove);
+          element.removeEventListener('mouseleave', onMouseLeave);
+        });
       };
 
       applyMagnetic(btnWorkRef.current);
-      applyMagnetic(btnInquireRef.current);
-      applyMagnetic(btnWhatsAppRef.current);
     }, heroRef);
 
-    return () => ctx.revert();
-  }, []);
+    return () => { cleanups.forEach((cleanup) => cleanup()); ctx.revert(); };
+  }, [loadingComplete]);
 
   return (
     <section id="top" ref={heroRef} className="hero hero-expansive">
@@ -104,96 +105,47 @@ export const Hero: React.FC = () => {
         <div className="hero-grid-layout">
           {/* Left Column: Headline & Information */}
           <div className="hero-text-col">
-            {/* Availability Pill */}
+            {/* Short brand signal */}
             <div className="hero-avail-pill gsap-hero-pill">
               <span className="glow-dot" />
-              <span>{PERSONAL_INFO.availability}</span>
-              <span className="text-[var(--clr-txt-muted)]">//</span>
-              <span className="text-[var(--clr-txt-muted)]">{PERSONAL_INFO.statusNote}</span>
+              <span>{personalInfo.availability}</span>
             </div>
 
-            {/* Expansive Hero Title with Wild Modern Spacing */}
-            <h1 className="hero-title hero-title-monumental gsap-hero-title">
-              Engineering scalable web systems for{' '}
-              <span className="text-gradient">real business problems.</span>
+            <p className="hero-kicker gsap-hero-pill">{personalInfo.name.toUpperCase()}® <span>/</span> {personalInfo.shortRole.toUpperCase()} <span>/</span> {personalInfo.location.toUpperCase()}</p>
+
+            {/* Name-first identity */}
+            <h1 className="hero-title hero-title-monumental gsap-hero-title" aria-label="I build digital experiences that work">
+              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">I build digital</span></span>
+              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">experiences</span></span>
+              <span className="hero-title-line-mask"><span className="hero-role-line hero-title-line">that work.</span></span>
             </h1>
 
-            {/* Subtitle with generous line spacing */}
+            {/* One clear point of view */}
             <p className="hero-subtitle hero-subtitle-spacious gsap-hero-sub">
-              I architect full-stack web applications, enterprise operations platforms (ERPs), and
-              high-throughput REST APIs with <strong>Laravel</strong>, <strong>React & Next.js</strong>,
-              and normalized transactional databases.
+              I build thoughtful digital products and business software that make complex work feel simple.
             </p>
 
-            {/* Interactive Hero Buttons with Magnetic GSAP Hover & Clean SVG Icons */}
+            {/* Compact primary actions */}
             <div className="hero-actions gsap-hero-actions">
               <button
                 ref={btnWorkRef}
                 onClick={() => scrollTo('systems-showcase')}
                 className="btn btn-primary btn-lg magnetic-btn"
               >
-                <span>Explore Selected Work</span>
+                <span>Explore selected work</span>
                 <FiArrowDown className="text-base" />
               </button>
 
-              <button
-                ref={btnInquireRef}
-                onClick={() => scrollTo('contact')}
-                className="btn btn-secondary btn-lg magnetic-btn"
-              >
-                <span>Start Project Inquiry</span>
+              <button onClick={() => scrollTo('contact')} className="btn btn-secondary btn-lg magnetic-btn">
+                <span>Let’s talk</span>
                 <FiArrowUpRight className="text-base" />
               </button>
-
-              <a
-                ref={btnWhatsAppRef}
-                href={PERSONAL_INFO.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp btn-lg magnetic-btn"
-              >
-                <FaWhatsapp className="text-lg text-white" />
-                <span>Chat on WhatsApp</span>
-              </a>
             </div>
 
-            {/* Core Stack Highlights with SVG Icons */}
-            <div className="hero-stat-row">
-              <div className="hero-stat gsap-hero-stat">
-                <div className="flex items-center gap-xs mb-xs text-[var(--clr-accent-2)]">
-                  <FiLayers className="text-sm" />
-                  <span className="hero-stat-num">Full-Stack</span>
-                </div>
-                <span className="hero-stat-label">Laravel 11 & Next.js 15</span>
-              </div>
-
-              <div className="hero-stat gsap-hero-stat">
-                <div className="flex items-center gap-xs mb-xs text-emerald-400">
-                  <FiShield className="text-sm" />
-                  <span className="hero-stat-num">Enterprise ERP</span>
-                </div>
-                <span className="hero-stat-label">Inventory & Multi-Role RBAC</span>
-              </div>
-
-              <div className="hero-stat gsap-hero-stat">
-                <div className="flex items-center gap-xs mb-xs text-amber-400">
-                  <FiZap className="text-sm" />
-                  <span className="hero-stat-num">APIs & Queues</span>
-                </div>
-                <span className="hero-stat-label">Redis & Background Workers</span>
-              </div>
-
-              <div className="hero-stat gsap-hero-stat">
-                <div className="flex items-center gap-xs mb-xs text-cyan-400">
-                  <FiClock className="text-sm" />
-                  <span className="hero-stat-num">&lt; 24 Hours</span>
-                </div>
-                <span className="hero-stat-label">Guaranteed Direct Response</span>
-              </div>
-            </div>
+            <p className="hero-tech-note">{techStack.slice(0, 4).map((item) => item.name).join(' · ')} <a href="/assets/Muhammad-Zunoon-Ali-CV.pdf" download="Muhammad-Zunoon-Ali-CV.pdf">Resume ↗</a></p>
           </div>
 
-          {/* Right Column: Real Photo by Default, AI Running Video ONLY on Hover */}
+          {/* Right Column: personal brand portrait */}
           <div className="hero-portrait-col">
             <HeroPortraitLens />
           </div>

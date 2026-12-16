@@ -9,6 +9,9 @@ import type {
   ParallaxPillar,
   ClientSolution,
   WhatICanBuildCategory,
+  WorkExperience,
+  EducationRecord,
+  FAQRecord,
 } from '../types/portfolio';
 
 export const PERSONAL_INFO: PersonalInfo = {
@@ -32,97 +35,97 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     id: 'wellwest-erp',
     number: '01',
-    title: 'WellWest ERP',
-    subtitle: 'Enterprise Operations & Inventory Platform',
+    title: 'WellWest ERP & POS',
+    subtitle: 'Business operations, brought into one place',
     category: 'Business System / ERP',
-    techStack: ['Laravel 11', 'Next.js 14', 'PostgreSQL', 'REST APIs', 'Tailwind CSS'],
+    techStack: ['Laravel 12', 'PHP', 'Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Shopify API', 'TanStack Query', 'Nginx', 'Linux'],
     clientProblem:
-      'A growing enterprise was struggling with fragmented spreadsheets, delayed inventory visibility, and manual order reconciliation across warehouse locations.',
+      'A growing business needed one place for inventory, point of sale, orders, shipments, reporting, and day-to-day operations.',
     solutionDelivered:
-      'Architected a centralized multi-role ERP system with real-time stock sync, role-based access control (RBAC), automated invoice generation, and audit logging.',
+      'Built a full-stack business management platform connecting inventory, point of sale, orders, shipments, reporting, and business operations.',
     architectureHighlight:
-      'Stateless Laravel REST API backend powering an SSR-optimized Next.js frontend with PostgreSQL transactional locks preventing stock discrepancies.',
-    role: 'Full-Stack System Architect & Developer',
+      'Laravel and Next.js app with a React and TypeScript interface, PostgreSQL data layer, Shopify API integration, and Linux/Nginx deployment.',
+    role: 'Full-Stack Developer',
     keyFeatures: [
-      'Real-time multi-location warehouse inventory tracking',
-      'Dynamic permission matrix (Admin, Manager, Warehouse Operator, Accountant)',
-      'Automated PDF invoicing, sales order workflows, and audit trail',
-      'Sub-second complex reporting queries via optimized indexing',
+      'Inventory and point-of-sale workflows',
+      'Order and shipment management',
+      'Business reporting and operational tools',
+      'Shopify API integration',
     ],
     liveUrl: null,
-    githubUrl: 'https://github.com/Zunoon-Ali',
+    githubUrl: '',
     badge: 'Enterprise System',
   },
   {
-    id: 'vendingsavvy',
+    id: 'mimaar-blueprint-to-3d',
     number: '02',
-    title: 'VendingSavvy',
-    subtitle: 'Smart Vending & Telemetry SaaS Platform',
-    category: 'SaaS & IoT Management',
-    techStack: ['Laravel API', 'Flutter Mobile', 'MySQL', 'Redis', 'WebSockets'],
+    title: 'Mimaar — Blueprint to 3D',
+    subtitle: 'Architectural drawings, understood in a new dimension',
+    category: 'Architecture / 3D Visualization',
+    techStack: ['Python', 'FastAPI', 'React', 'PostgreSQL', 'SQLAlchemy', 'OpenCV', 'Tesseract OCR', 'Three.js'],
     clientProblem:
-      'Vending machine operators lacked real-time visibility into machine downtime, cash shortages, and restocking routes, resulting in lost revenue.',
+      'Architectural teams need to turn blueprint plans into structured information and navigable 3D visualizations.',
     solutionDelivered:
-      'Engineered an end-to-end SaaS backend with telemetry ingestion, alert dispatching, mobile operator sync, and multi-tenant billing.',
+      'A platform for processing architectural blueprints, extracting information, and presenting it through 3D visualization.',
     architectureHighlight:
-      'High-throughput event queue in Redis and Laravel Queues processing machine telemetry bursts without slowing administrative web requests.',
-    role: 'Backend Architect & API Engineer',
+      'FastAPI and Python services work with computer-vision and OCR tooling, with a React and Three.js visualization layer.',
+    role: 'Full-Stack Developer',
     keyFeatures: [
-      'Machine health monitoring and automated restock alerts',
-      'Operator route dispatch and mobile synchronization via REST APIs',
-      'Multi-tenant tenant isolation and monthly subscription management',
-      'Sales analytics dashboard with revenue trends and item velocity',
+      'Blueprint processing',
+      'Information extraction with OpenCV and Tesseract OCR',
+      '3D visualization with Three.js',
+      'FastAPI services and PostgreSQL data storage',
     ],
     liveUrl: null,
-    githubUrl: 'https://github.com/Zunoon-Ali',
-    badge: 'SaaS Platform',
+    githubUrl: '',
+    badge: '3D Platform',
   },
   {
     id: 'openinghearts',
     number: '03',
     title: 'OpeningHearts',
-    subtitle: 'Transparent Humanitarian Donation Platform',
-    category: 'Non-Profit / Fintech',
-    techStack: ['Laravel', 'React', 'Stripe API', 'MySQL', 'Tailwind CSS'],
+    subtitle: 'Multi-tenant commerce and order management',
+    category: 'E-commerce Platform',
+    techStack: ['Laravel', 'PHP', 'React.js', 'REST APIs'],
     clientProblem:
-      'Donors hesitated to contribute to charity campaigns due to lack of fund tracking, receipt transparency, and complicated checkout flows.',
+      'A multi-tenant commerce platform needs clear product management, order processing, and administration.',
     solutionDelivered:
-      'Built a secure, high-trust donation portal with seamless multi-currency checkout, automatic tax-compliant receipts, and campaign milestone tracking.',
+      'Built an e-commerce platform with product management, order processing, and administrative features.',
     architectureHighlight:
-      'Stripe Webhook integration with idempotent database transactions guaranteeing zero duplicate charges and immediate donor ledger updates.',
-    role: 'Full-Stack Engineer & Payment Specialist',
+      'Laravel and PHP services expose REST APIs to a React.js storefront and admin interface.',
+    role: 'Full-Stack Developer',
     keyFeatures: [
-      'Frictionless single and recurring donation workflows',
-      'Automated PDF donor certificates and tax receipt generation',
-      'Real-time campaign progress bars and fund distribution breakdowns',
-      'Administrative verification system for humanitarian causes',
+      'Multi-tenant store structure',
+      'Product management',
+      'Order processing',
+      'Administrative features',
     ],
     liveUrl: null,
-    githubUrl: 'https://github.com/Zunoon-Ali',
+    githubUrl: '',
     badge: 'Web Platform',
   },
   {
-    id: 'university-mgmt',
+    id: 'inventory-management-system',
     number: '04',
-    title: 'CampusCore UMS',
-    subtitle: 'University Management & Student Lifecycle System',
-    category: 'Academic Operations',
-    techStack: ['Laravel', 'React', 'MySQL', 'Bootstrap / Tailwind', 'REST APIs'],
+    title: 'Inventory Management System',
+    subtitle: 'A client-focused stock management solution',
+    category: 'Business System / Inventory',
+    techStack: ['Laravel', 'PHP', 'React.js', 'REST APIs', 'Database Design'],
     clientProblem:
-      'University administration faced bottlenecks during semester enrollments, manual grade approvals, and tuition fee reconciliation across departments.',
+      'A client needed inventory workflows supported by a structured database, backend APIs, and a practical frontend.',
     solutionDelivered:
-      'Designed a unified university management platform handling course scheduling, grade book publishing, fee vouchers, and student portals.',
+      'Created a client-focused inventory management solution spanning database structure, backend APIs, and frontend interfaces.',
     architectureHighlight:
-      'Modular database schema with relational integrity constraints supporting thousands of concurrent student enrollment registrations.',
-    role: 'Lead Developer & Database Architect',
+      'Laravel APIs and a React interface connect inventory workflows to a purpose-built relational data model.',
+    role: 'Full-Stack Developer',
     keyFeatures: [
-      'Semester course pre-requisite validation and conflict detection',
-      'Faculty grading portals with departmental sign-off approvals',
-      'Student self-service portal for grades, attendance, and fee slips',
-      'Secure role-based views for Registrar, Bursar, Faculty, and Students',
+      'Inventory-focused data structures',
+      'Laravel and PHP backend APIs',
+      'React.js frontend interfaces',
+      'Database design',
     ],
     liveUrl: null,
-    githubUrl: 'https://github.com/Zunoon-Ali',
+    githubUrl: '',
     badge: 'Management System',
   },
 ];
@@ -518,6 +521,26 @@ export const WHAT_I_CAN_BUILD: WhatICanBuildCategory[] = [
   },
 ];
 
+export const WORK_EXPERIENCE: WorkExperience[] = [
+  { role: 'Freelance Full Stack Developer', place: 'Confidential clients', dates: '2026 — Present' },
+  { role: 'Software Developer', place: 'Apex Tech World · Karachi', dates: 'Dec 2025 — Jul 2026' },
+  { role: 'Freelance Frontend Developer', place: 'Remote', dates: 'Jul 2025 — Dec 2025' },
+  { role: 'Laravel Intern', place: 'Fossphorus · Karachi', dates: 'Jun 2023 — Sep 2023' },
+];
+
+export const EDUCATION: EducationRecord[] = [
+  { degree: 'BS Computer Science (BSCS)', institution: 'SZABIST University · Karachi', dates: 'Sep 2023 — Spring 2027', expectedGraduation: 'Spring 2027' },
+];
+
+export const FAQS: FAQRecord[] = [
+  { question: 'What technologies do you specialize in?', answer: 'Laravel, React, Next.js, TypeScript, PostgreSQL, and MySQL are central to my work.' },
+  { question: 'Do you work on freelance projects?', answer: 'Yes. I take on scoped freelance work and remote engineering opportunities.' },
+  { question: 'Can you build full-stack applications?', answer: 'Yes. I work across backend APIs, data models, and the web interfaces that use them.' },
+  { question: 'Do you develop e-commerce websites?', answer: 'Yes. I work with Laravel, Shopify, and WooCommerce for commerce experiences.' },
+  { question: 'Can you integrate third-party APIs?', answer: 'Yes. I build integrations around documented APIs, webhooks, and existing business workflows.' },
+  { question: 'Are you available for remote opportunities?', answer: 'Yes. I am based in Karachi and open to remote work.' },
+];
+
 // Assembled full portfolio data object
 export const PORTFOLIO_DATA: PortfolioData = {
   personalInfo: PERSONAL_INFO,
@@ -529,4 +552,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
   parallaxPillars: PARALLAX_PILLARS,
   clientSolutions: CLIENT_SOLUTIONS,
   whatICanBuild: WHAT_I_CAN_BUILD,
+  experience: WORK_EXPERIENCE,
+  education: EDUCATION,
+  faqs: FAQS,
+  testimonials: [],
 };

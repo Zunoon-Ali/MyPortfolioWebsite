@@ -1,107 +1,49 @@
-import React from 'react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+'use client';
+
+import React, { useState } from 'react';
 import { ProjectInquiryForm } from './ProjectInquiryForm';
+import { QuickConnectForm } from './QuickConnectForm';
+import { FiArrowUpRight, FiGithub, FiLinkedin, FiMail, FiMessageCircle } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa6';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 export const Contact: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'connect' | 'client'>('connect');
+  const { personalInfo } = usePortfolioContent();
+
   return (
-    <section id="contact" className="section bg-[var(--clr-bg)]">
+    <section id="contact" className="section contact-editorial">
       <div className="container">
-        <div className="contact-layout">
-          {/* Left Column: Direct Info */}
-          <div className="contact-info-block">
-            <div className="label mb-sm">Project Inquiry</div>
-            <h2 className="heading-lg mb-md">Let’s Build Something Reliable.</h2>
+        <div className="contact-heading">
+          <p className="label">A good place to begin</p>
+          <h2>Let’s make<br /><span>something matter.</span></h2>
+          <p>Have a product idea, a complex workflow, or a role to discuss? Tell me what you’re working on.</p>
+        </div>
 
-            <p className="body-md mb-xl">
-              Tell me about your business challenge, timeline, and requirements. I review all
-              inquiries thoroughly and respond with clear next steps.
-            </p>
-
-            {/* Direct Email Card */}
-            <div className="card card-inner mb-md">
-              <span className="mono text-xs text-[var(--clr-accent-2)] block mb-xs">
-                Direct Consultation Email
-              </span>
-              <a
-                href={`mailto:${PERSONAL_INFO.email}`}
-                className="heading-md text-base hover:underline block break-all"
-              >
-                {PERSONAL_INFO.email}
-              </a>
-              <span className="mono text-xs text-muted block mt-xs">
-                ✓ Typically responding within 24 hours
-              </span>
+        <div className="contact-editorial-grid">
+          <aside className="contact-direct">
+            <span className="contact-kicker">Direct line</span>
+            <a className="contact-direct-email" href={`mailto:${personalInfo.email}`}>{personalInfo.email}<FiArrowUpRight /></a>
+            <p>Usually replying within one working day.</p>
+            <div className="contact-social-list">
+              <a href={personalInfo.githubUrl} target="_blank" rel="noopener noreferrer"><FiGithub /><span>GitHub</span><FiArrowUpRight /></a>
+              <a href={personalInfo.linkedinUrl} target="_blank" rel="noopener noreferrer"><FiLinkedin /><span>LinkedIn</span><FiArrowUpRight /></a>
+              {personalInfo.whatsappUrl && <a href={personalInfo.whatsappUrl} target="_blank" rel="noopener noreferrer"><FaWhatsapp /><span>WhatsApp</span><FiArrowUpRight /></a>}
             </div>
+            {personalInfo.fiverrUrl && <a className="contact-fiverr-link" href={personalInfo.fiverrUrl} target="_blank" rel="noopener noreferrer">Find me on Fiverr <FiArrowUpRight /></a>}
+          </aside>
 
-            {/* Direct WhatsApp Callout Card */}
-            <div className="card card-inner mb-lg border-emerald-500/30 bg-emerald-950/20">
-              <div className="flex items-center justify-between mb-xs">
-                <span className="mono text-xs text-emerald-400 font-semibold">
-                  DIRECT WHATSAPP CHAT
-                </span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              </div>
-              <p className="body-sm mb-md text-white/80">
-                Need a fast direct answer or instant project consultation? Connect on WhatsApp:
-              </p>
-              <a
-                href={PERSONAL_INFO.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp btn-sm w-full"
-              >
-                <span>💬</span>
-                <span>Open WhatsApp ({PERSONAL_INFO.whatsappNumber}) ↗</span>
-              </a>
+          <div className="contact-form-panel">
+            <div className="contact-form-tabs" role="tablist" aria-label="Choose a contact form">
+              <button id="contact-tab-connect" type="button" role="tab" aria-controls="contact-panel" aria-selected={activeTab === 'connect'} onClick={() => setActiveTab('connect')} className={activeTab === 'connect' ? 'active' : ''}>
+                <FiMessageCircle /><span>Say hello</span>
+              </button>
+              <button id="contact-tab-client" type="button" role="tab" aria-controls="contact-panel" aria-selected={activeTab === 'client'} onClick={() => setActiveTab('client')} className={activeTab === 'client' ? 'active' : ''}>
+                <FiMail /><span>Project brief</span>
+              </button>
             </div>
-
-            {/* Channels */}
-            <div className="flex flex-col">
-              <a
-                href={PERSONAL_INFO.fiverrUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-channel"
-              >
-                <span className="contact-channel-icon">★</span>
-                <div>
-                  <div className="font-semibold text-xs text-white">Fiverr Freelance</div>
-                  <div className="text-xs text-muted">Direct Orders & Milestone Escrow ↗</div>
-                </div>
-              </a>
-
-              <a
-                href={PERSONAL_INFO.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-channel"
-              >
-                <span className="contact-channel-icon">⌥</span>
-                <div>
-                  <div className="font-semibold text-xs text-white">GitHub</div>
-                  <div className="text-xs text-muted">Repositories & Code Samples ↗</div>
-                </div>
-              </a>
-
-              <a
-                href={PERSONAL_INFO.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-channel"
-              >
-                <span className="contact-channel-icon">in</span>
-                <div>
-                  <div className="font-semibold text-xs text-white">LinkedIn</div>
-                  <div className="text-xs text-muted">Professional Profile ↗</div>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          {/* Right Column: Project Inquiry Form */}
-          <div>
-            <div className="card card-inner">
-              <ProjectInquiryForm />
+            <div id="contact-panel" className="contact-form-content" role="tabpanel" aria-labelledby={activeTab === 'connect' ? 'contact-tab-connect' : 'contact-tab-client'}>
+              {activeTab === 'connect' ? <QuickConnectForm /> : <ProjectInquiryForm />}
             </div>
           </div>
         </div>

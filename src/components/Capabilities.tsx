@@ -1,23 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CAPABILITIES } from '../data/portfolioData';
 import { FiCheckCircle, FiCpu, FiServer, FiLayers, FiDatabase } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const CAP_COLORS: Record<string, { border: string; bg: string; text: string }> = {
-  'architecture': { border: '#6366f1', bg: 'rgba(99,102,241,0.08)', text: '#818cf8' },
-  'apis': { border: '#06b6d4', bg: 'rgba(6,182,212,0.08)', text: '#22d3ee' },
-  'frontend': { border: '#10b981', bg: 'rgba(16,185,129,0.08)', text: '#34d399' },
-  'data': { border: '#f59e0b', bg: 'rgba(245,158,11,0.08)', text: '#fbbf24' },
+  'architecture': { border: '#d88948', bg: 'rgba(216,137,72,0.08)', text: '#e6a66e' },
+  'apis': { border: '#9ccde0', bg: 'rgba(156,205,224,0.08)', text: '#9ccde0' },
+  'frontend': { border: '#f1ede5', bg: 'rgba(241,237,229,0.07)', text: '#f1ede5' },
+  'data': { border: '#702d40', bg: 'rgba(112,45,64,0.14)', text: '#d88da0' },
 };
 
 const CAP_ICONS = [FiCpu, FiServer, FiLayers, FiDatabase];
 
 export const Capabilities: React.FC = () => {
+  const { capabilities: CAPABILITIES } = usePortfolioContent();
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [activeCapId, setActiveCapId] = useState<string>(CAPABILITIES[0].id);
+  const [activeCapId, setActiveCapId] = useState<string>(CAPABILITIES[0]?.id ?? '');
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,8 +49,8 @@ export const Capabilities: React.FC = () => {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: item,
-              start: 'top 88%',
-              toggleActions: 'play reverse play reverse',
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
             },
           }
         );
@@ -57,7 +58,7 @@ export const Capabilities: React.FC = () => {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [CAPABILITIES]);
 
   return (
     <section id="capabilities" ref={sectionRef} className="section bg-[var(--clr-bg)]">

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Intro: React.FC = () => {
+  const { personalInfo } = usePortfolioContent();
   const introRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -22,8 +23,8 @@ export const Intro: React.FC = () => {
         ease: 'power3.out',
         scrollTrigger: {
           trigger: introRef.current,
-          start: 'top 80%',
-          toggleActions: 'play reverse play reverse',
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
         },
       });
 
@@ -32,7 +33,7 @@ export const Intro: React.FC = () => {
       cards.forEach((card, index) => {
         gsap.fromTo(
           card,
-          { scale: 0.92, y: 35, opacity: 0.2 },
+          { scale: 0.94, y: 30, opacity: 0.3 },
           {
             scale: 1,
             y: 0,
@@ -42,8 +43,8 @@ export const Intro: React.FC = () => {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: card,
-              start: 'top 88%',
-              toggleActions: 'play reverse play reverse',
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
             },
           }
         );
@@ -88,7 +89,7 @@ export const Intro: React.FC = () => {
           <h2 className="heading-lg mb-md gsap-intro-text">
             Turning operational friction into reliable, automated digital products.
           </h2>
-          <p className="body-lg gsap-intro-text">{PERSONAL_INFO.statement}</p>
+          <p className="body-lg gsap-intro-text">{personalInfo.statement}</p>
         </div>
 
         <div className="grid-3">

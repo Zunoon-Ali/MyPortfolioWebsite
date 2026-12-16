@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DEVELOPMENT_APPROACH } from '../data/portfolioData';
 import { FiSearch, FiCode, FiLayers, FiCheckSquare } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEP_COLORS = ['#6366f1', '#06b6d4', '#10b981', '#a855f7'];
+const STEP_COLORS = ['#d88948', '#9ccde0', '#702d40', '#f1ede5'];
 const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
 
 export const Approach: React.FC = () => {
+  const { developmentApproach: DEVELOPMENT_APPROACH } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState<number>(0);
 
@@ -19,6 +20,21 @@ export const Approach: React.FC = () => {
 
     const ctx = gsap.context(() => {
       DEVELOPMENT_APPROACH.forEach((_, idx) => {
+        const step = sectionRef.current?.querySelector<HTMLElement>(`#approach-step-${idx}`);
+        if (step) {
+          gsap.fromTo(step, { y: 34, opacity: 0.25 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: step,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+            },
+          });
+        }
+
         ScrollTrigger.create({
           trigger: `#approach-step-${idx}`,
           start: 'top 65%',
@@ -30,7 +46,7 @@ export const Approach: React.FC = () => {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [DEVELOPMENT_APPROACH]);
 
   return (
     <section

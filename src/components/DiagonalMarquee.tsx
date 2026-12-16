@@ -6,16 +6,12 @@ import { FiZap, FiCpu, FiCode, FiLayers, FiShield, FiDatabase } from 'react-icon
 gsap.registerPlugin(ScrollTrigger);
 
 const MARQUEE_ITEMS = [
-  { text: 'ENTERPRISE ERP PLATFORMS', icon: FiLayers },
-  { text: 'LARAVEL 11 REST APIS', icon: FiCode },
-  { text: 'REACT 19 & NEXT.JS 15', icon: FiCpu },
-  { text: 'RELATIONAL DATABASE INTEGRITY', icon: FiDatabase },
-  { text: 'SUB-SECOND DATA QUERIES', icon: FiZap },
-  { text: 'ROLE-BASED ACCESS CONTROL (RBAC)', icon: FiShield },
-  { text: 'PYTHON PIPELINES & AUTOMATION', icon: FiCode },
-  { text: 'HIGH-CONCURRENCY BACKENDS', icon: FiCpu },
-  { text: 'POSTGRESQL TRANSACTION LOCKS', icon: FiDatabase },
-  { text: 'REDIS CACHING & QUEUES', icon: FiZap },
+  { text: 'ZUNOON ALI', icon: FiZap },
+  { text: 'FULL STACK DEVELOPER', icon: FiCode },
+  { text: 'REACT · NEXT.JS · LARAVEL', icon: FiLayers },
+  { text: 'DIGITAL PRODUCTS WITH PURPOSE', icon: FiCpu },
+  { text: 'BUSINESS SOFTWARE · WEB PLATFORMS', icon: FiDatabase },
+  { text: 'KARACHI · WORKING WORLDWIDE', icon: FiShield },
 ];
 
 export const DiagonalMarquee: React.FC = () => {
@@ -24,93 +20,72 @@ export const DiagonalMarquee: React.FC = () => {
   const trackRef2 = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (!trackRef1.current || !trackRef2.current) return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !trackRef1.current || !trackRef2.current) return;
 
     const ctx = gsap.context(() => {
-      // Slower, smooth, highly readable GSAP horizontal movement (80s duration)
-      const tween1 = gsap.to(trackRef1.current, {
-        xPercent: -50,
-        repeat: -1,
-        duration: 80,
-        ease: 'none',
-      });
+      gsap.set([trackRef1.current, trackRef2.current], { '--marquee-speed': 1 });
 
-      gsap.set(trackRef2.current, { xPercent: -50 });
-      const tween2 = gsap.to(trackRef2.current, {
-        xPercent: 0,
-        repeat: -1,
-        duration: 80,
-        ease: 'none',
-      });
+      if (prefersReducedMotion) return;
 
-      // Gentle scroll velocity acceleration
+      // CSS owns the seamless loop; GSAP only eases its speed from ScrollTrigger.
+      // This keeps the words visible and moving even before ScrollTrigger refreshes.
+      const upperSpeed = gsap.quickTo(trackRef1.current, '--marquee-speed', { duration: 0.35, ease: 'power2.out' });
+      const lowerSpeed = gsap.quickTo(trackRef2.current, '--marquee-speed', { duration: 0.35, ease: 'power2.out' });
+      const setSpeed = (speed: number) => { upperSpeed(speed); lowerSpeed(speed); };
       ScrollTrigger.create({
         trigger: marqueeRef.current,
         start: 'top bottom',
         end: 'bottom top',
         onUpdate: (self) => {
-          const velocity = Math.abs(self.getVelocity());
-          const scale = 1 + Math.min(velocity / 800, 2.5);
-          gsap.to([tween1, tween2], {
-            timeScale: scale,
-            duration: 0.3,
-            overwrite: 'auto',
-          });
-          gsap.to([tween1, tween2], {
-            timeScale: 1,
-            duration: 1.2,
-            delay: 0.3,
-            overwrite: 'auto',
-          });
+          const velocity = self.getVelocity();
+          const scrollSpeed = gsap.utils.clamp(1, 2.8, 1 + Math.abs(velocity) / 950);
+          setSpeed(scrollSpeed);
         },
+        onLeave: () => setSpeed(1),
+        onLeaveBack: () => setSpeed(1),
       });
-
-      // Hover slow-down
-      const container = marqueeRef.current;
-      if (container) {
-        const onEnter = () => gsap.to([tween1, tween2], { timeScale: 0.2, duration: 0.5 });
-        const onLeave = () => gsap.to([tween1, tween2], { timeScale: 1, duration: 0.5 });
-        container.addEventListener('mouseenter', onEnter);
-        container.addEventListener('mouseleave', onLeave);
-      }
+      ScrollTrigger.refresh();
     }, marqueeRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <div ref={marqueeRef} className="diagonal-marquee-container marquee-large" aria-hidden="true">
-      {/* Upper band moving slowly left with large font and SVG icons */}
-      <div className="diagonal-band band-upper band-large">
-        <div ref={trackRef1} className="diagonal-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => {
-            const IconComp = item.icon;
-            return (
-              <span key={`fwd-${i}`} className="diagonal-item item-large">
-                <IconComp className="text-base text-[var(--clr-accent-2)] shrink-0" />
-                <span className="marquee-text-large">{item.text}</span>
-              </span>
-            );
-          })}
+    <section ref={marqueeRef} className="diagonal-marquee-container marquee-large" aria-label="Zunoon Ali technology marquee">
+      <div className="container marquee-section-heading">
+        <p className="label">Independent developer <span>·</span> Karachi / Worldwide</p>
+        <p className="marquee-section-note">Digital work, always in motion.</p>
+      </div>
+      <div className="diagonal-marquee-stage" aria-hidden="true">
+        <div className="diagonal-band band-upper band-large">
+          <div ref={trackRef1} className="diagonal-track">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => {
+              const IconComp = item.icon;
+              return (
+                <span key={`fwd-${i}`} className="diagonal-item item-large">
+                  <IconComp className="text-base text-[var(--clr-accent-2)] shrink-0" />
+                  <span className="marquee-text-large">{item.text}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <div className="diagonal-band band-lower band-large">
+          <div ref={trackRef2} className="diagonal-track">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].reverse().map((item, i) => {
+              const IconComp = item.icon;
+              return (
+                <span key={`rev-${i}`} className="diagonal-item item-large">
+                  <IconComp className="text-base text-[var(--clr-accent-2)] shrink-0" />
+                  <span className="marquee-text-large">{item.text}</span>
+                </span>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-      {/* Lower band moving slowly right with large font and SVG icons */}
-      <div className="diagonal-band band-lower band-large">
-        <div ref={trackRef2} className="diagonal-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].reverse().map((item, i) => {
-            const IconComp = item.icon;
-            return (
-              <span key={`rev-${i}`} className="diagonal-item item-large">
-                <IconComp className="text-base text-emerald-400 shrink-0" />
-                <span className="marquee-text-large">{item.text}</span>
-              </span>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };
 

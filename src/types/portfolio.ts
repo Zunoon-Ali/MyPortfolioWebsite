@@ -34,6 +34,48 @@ export interface FeaturedProject {
   liveUrl: string | null;
   githubUrl: string;
   badge: string;
+  coverImage?: string | null;
+  gallery?: string[];
+  featured?: boolean;
+  displayOrder?: number;
+  status?: 'published' | 'draft';
+}
+
+export interface WorkExperience {
+  role: string;
+  place: string;
+  dates: string;
+  summary?: string;
+  technologies?: string[];
+  displayOrder?: number;
+  status?: 'published' | 'draft';
+}
+
+export interface EducationRecord {
+  degree: string;
+  institution: string;
+  dates: string;
+  expectedGraduation?: string;
+  summary?: string;
+  displayOrder?: number;
+  status?: 'published' | 'draft';
+}
+
+export interface FAQRecord {
+  question: string;
+  answer: string;
+  displayOrder?: number;
+  status?: 'published' | 'draft';
+}
+
+export interface TestimonialRecord {
+  name: string;
+  role?: string;
+  company?: string;
+  quote: string;
+  image?: string;
+  displayOrder?: number;
+  status?: 'published' | 'draft';
 }
 
 export interface OtherProject {
@@ -112,4 +154,9 @@ export interface PortfolioData {
   parallaxPillars: ParallaxPillar[];
   clientSolutions: ClientSolution[];
   whatICanBuild: WhatICanBuildCategory[];
+  experience?: WorkExperience[];
+  education?: EducationRecord[];
+  faqs?: FAQRecord[];
+  testimonials?: TestimonialRecord[];
+  navigation?: { label: string; href: string; displayOrder?: number; status?: 'published' | 'draft' }[];
 }

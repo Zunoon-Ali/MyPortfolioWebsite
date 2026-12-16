@@ -1,6 +1,17 @@
 import React, { useEffect } from 'react';
 import { usePortfolioStore } from '../store/portfolioStore';
 
+function publicImageUrl(value: string) {
+  if (value.startsWith('//')) return undefined;
+  if (value.startsWith('/') && !value.startsWith('/\\')) return value;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const ProjectModal: React.FC = () => {
   const { selectedProject, closeProject, quickInquireService } = usePortfolioStore();
 
@@ -55,6 +66,14 @@ export const ProjectModal: React.FC = () => {
               <p className="body-sm">{selectedProject.solutionDelivered}</p>
             </div>
           </div>
+
+          {/* Optional portfolio-managed gallery */}
+          {selectedProject.gallery?.length ? <div className="project-modal-gallery" aria-label={`${selectedProject.title} project gallery`}>
+            {selectedProject.gallery.map((image, index) => {
+              const imageUrl = publicImageUrl(image);
+              return imageUrl ? <div key={`${image}-${index}`} role="img" aria-label={`${selectedProject.title} project image ${index + 1}`} style={{ backgroundImage: `url(${JSON.stringify(imageUrl)})` }} /> : null;
+            })}
+          </div> : null}
 
           {/* Architecture Highlight */}
           <div className="modal-arch-block">

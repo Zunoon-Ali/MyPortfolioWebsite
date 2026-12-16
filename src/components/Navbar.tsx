@@ -1,55 +1,72 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { usePortfolioStore } from '../store/portfolioStore';
-import { PERSONAL_INFO } from '../data/portfolioData';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { FiArrowUpRight } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
-const NAV_LINKS = [
-  { id: 'work', label: 'Work' },
-  { id: 'systems-showcase', label: 'Flagship Systems' },
-  { id: 'services', label: 'Services' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'stack', label: 'Stack' },
-  { id: 'approach', label: 'Process' },
+const NAV_LINKS: { id: string; label: string; href?: string }[] = [
+  { id: 'top', label: 'Home' },
   { id: 'about', label: 'About' },
+  { id: 'capabilities', label: 'Expertise' },
+  { id: 'systems-showcase', label: 'Projects' },
+  { id: 'blogs', label: 'Journal', href: '/blogs' },
   { id: 'contact', label: 'Contact' },
 ];
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => void }> = ({ theme = 'dark', onToggleTheme }) => {
+  const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState<boolean>(false);
+  const [scrolling, setScrolling] = useState<boolean>(false);
   const { activeSection, setActiveSection, isNavOpen, toggleNav, closeNav } =
     usePortfolioStore();
+  const { personalInfo, navigation } = usePortfolioContent();
+  const links = useMemo(() => navigation?.length
+    ? navigation.map((item) => ({ id: item.href.replace(/^#/, ''), label: item.label, href: item.href.startsWith('/') ? item.href : undefined }))
+    : NAV_LINKS, [navigation]);
 
   useEffect(() => {
+    let scrollTimer: ReturnType<typeof setTimeout>;
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
+      setScrolling(true);
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => setScrolling(false), 160);
 
       // Scrollspy
       const scrollPos = window.scrollY + 200;
-      for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(NAV_LINKS[i].id);
+      for (let i = links.length - 1; i >= 0; i--) {
+        const el = document.getElementById(links[i].id);
         if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(NAV_LINKS[i].id);
+          setActiveSection(links[i].id);
           break;
         }
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [setActiveSection]);
+    return () => { window.removeEventListener('scroll', handleScroll); clearTimeout(scrollTimer); };
+  }, [setActiveSection, links]);
 
   const scrollTo = (id: string) => {
     closeNav();
+    if (pathname !== '/') {
+      router.push(id === 'top' ? '/' : `/#${id}`);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+    } else if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${scrolling ? 'scrolling' : ''}`}>
         <div className="navbar-inner">
           {/* Logo with /assets/logo.png */}
           <button
@@ -67,30 +84,27 @@ export const Navbar: React.FC = () => {
             </div>
             <div className="flex flex-col text-left">
               <span className="nav-logo-name">Zunoon Ali</span>
-              <span className="nav-logo-role">Software Developer</span>
+              <span className="nav-logo-role">{personalInfo.shortRole}</span>
             </div>
           </button>
 
           {/* Desktop Nav Links */}
           <nav aria-label="Main Navigation">
             <ul className="nav-links">
-              {NAV_LINKS.map((link) => (
+              {links.map((link) => (
                 <li key={link.id}>
-                  <button
-                    onClick={() => scrollTo(link.id)}
-                    className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
-                  >
-                    {link.label}
-                  </button>
+                  {link.href ? <Link href={link.href} className="nav-link">{link.label}</Link> : <button onClick={() => scrollTo(link.id)} className={`nav-link ${activeSection === link.id ? 'active' : ''}`}>{link.label}</button>}
                 </li>
               ))}
             </ul>
           </nav>
 
+          <button className="theme-toggle" type="button" onClick={onToggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title="Toggle color theme">{theme === 'dark' ? '☼' : '◐'}</button>
+
           {/* CTA & WhatsApp & Mobile Hamburger */}
           <div className="flex items-center gap-xs sm:gap-sm">
             <a
-              href={PERSONAL_INFO.whatsappUrl}
+              href={personalInfo.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-whatsapp btn-sm hidden sm:inline-flex"
@@ -124,20 +138,12 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       <div className={`nav-drawer ${isNavOpen ? 'open' : ''}`}>
-        {NAV_LINKS.map((link) => (
-          <button
-            key={link.id}
-            onClick={() => scrollTo(link.id)}
-            className={`nav-link text-left w-full ${
-              activeSection === link.id ? 'active' : ''
-            }`}
-          >
-            {link.label}
-          </button>
+        {links.map((link) => (
+          link.href ? <Link key={link.id} href={link.href} onClick={closeNav} className="nav-link text-left w-full">{link.label}</Link> : <button key={link.id} onClick={() => scrollTo(link.id)} className={`nav-link text-left w-full ${activeSection === link.id ? 'active' : ''}`}>{link.label}</button>
         ))}
         <div className="pt-md mt-sm border-t border-[var(--clr-border)] flex flex-col gap-xs">
           <a
-            href={PERSONAL_INFO.whatsappUrl}
+            href={personalInfo.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-whatsapp btn-sm w-full flex items-center justify-center gap-xs"

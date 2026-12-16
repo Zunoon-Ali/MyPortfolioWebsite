@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TECH_STACK } from '../data/portfolioData';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,6 +25,7 @@ const TICKER_ITEMS = [
 ];
 
 export const TechStack: React.FC = () => {
+  const { techStack: TECH_STACK } = usePortfolioContent();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const tickerTrackRef = useRef<HTMLDivElement | null>(null);
 
@@ -32,32 +33,38 @@ export const TechStack: React.FC = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !sectionRef.current) return;
 
+    const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
       // 1. GSAP Continuous List Marquee Animation
       if (tickerTrackRef.current) {
         const tickerTween = gsap.to(tickerTrackRef.current, {
           xPercent: -50,
           repeat: -1,
-          duration: 65,
+          duration: 46,
           ease: 'none',
         });
 
-        // Hover slowdown
         const track = tickerTrackRef.current;
-        track.addEventListener('mouseenter', () => gsap.to(tickerTween, { timeScale: 0.2, duration: 0.4 }));
-        track.addEventListener('mouseleave', () => gsap.to(tickerTween, { timeScale: 1, duration: 0.4 }));
+        const setSpeed = gsap.quickTo(tickerTween, 'timeScale', { duration: 0.35, ease: 'power2.out' });
+        const onEnter = () => setSpeed(0.18);
+        const onLeave = () => setSpeed(1);
+        track.addEventListener('mouseenter', onEnter);
+        track.addEventListener('mouseleave', onLeave);
+        cleanups.push(() => {
+          track.removeEventListener('mouseenter', onEnter);
+          track.removeEventListener('mouseleave', onLeave);
+        });
 
-        // Scroll acceleration
         ScrollTrigger.create({
           trigger: track,
           start: 'top bottom',
           end: 'bottom top',
           onUpdate: (self) => {
             const vel = Math.abs(self.getVelocity());
-            const boost = 1 + Math.min(vel / 500, 3);
-            gsap.to(tickerTween, { timeScale: boost, duration: 0.2, overwrite: 'auto' });
-            gsap.to(tickerTween, { timeScale: 1, duration: 0.8, delay: 0.2, overwrite: 'auto' });
+            setSpeed(1 + Math.min(vel / 900, 2.2));
           },
+          onLeave: () => setSpeed(1),
+          onLeaveBack: () => setSpeed(1),
         });
       }
 
@@ -126,8 +133,11 @@ export const TechStack: React.FC = () => {
       });
     }, sectionRef);
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+      ctx.revert();
+    };
+  }, [TECH_STACK]);
 
   return (
     <section id="stack" ref={sectionRef} className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]">

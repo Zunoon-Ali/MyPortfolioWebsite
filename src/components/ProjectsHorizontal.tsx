@@ -1,109 +1,139 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FEATURED_PROJECTS } from '../data/portfolioData';
 import { usePortfolioStore } from '../store/portfolioStore';
 import type { FeaturedProject } from '../types/portfolio';
 import { FiArrowRight, FiArrowLeft, FiLayers, FiExternalLink } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const ProjectsHorizontal: React.FC = () => {
+  const { featuredProjects: FEATURED_PROJECTS } = usePortfolioContent();
   const { openProject } = usePortfolioStore();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const progressTextRef = useRef<HTMLSpanElement | null>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
 
   useEffect(() => {
-    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!isDesktop || prefersReducedMotion || !trackRef.current || !sectionRef.current) return;
-
+    if (!trackRef.current || !sectionRef.current) return;
     const track = trackRef.current;
     const section = sectionRef.current;
+    const media = gsap.matchMedia();
+    let lastCardIndex = -1;
+    const cards = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('.gsap-horizontal-card'));
 
-    const ctx = gsap.context(() => {
-      // Calculate total horizontal travel distance: cards start on right and travel left into view
-      const getScrollAmount = () => {
-        const trackWidth = track.scrollWidth;
-        const windowWidth = window.innerWidth;
-        return -(trackWidth - windowWidth + 160);
-      };
+    const updateRailState = () => {
+      const viewport = track.parentElement;
+      if (!viewport) return;
+      const viewportCenter = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
+      let nearestIndex = 0;
+      let nearestDistance = Number.POSITIVE_INFINITY;
 
-      gsap.fromTo(
-        track,
-        { x: 0 },
-        {
-          x: getScrollAmount,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            pin: true,
-            scrub: 1,
-            start: 'top top',
-            end: () => `+=${Math.max(track.scrollWidth - window.innerWidth + 500, 1200)}`,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const p = Math.round(self.progress * 100);
-              setScrollProgress(p);
-              if (progressBarRef.current) {
-                progressBarRef.current.style.width = `${p}%`;
-              }
-              const cardIdx = Math.min(
-                Math.floor(self.progress * FEATURED_PROJECTS.length),
-                FEATURED_PROJECTS.length - 1
-              );
-              setActiveCardIndex(cardIdx);
-            },
-          },
+      cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - viewportCenter);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
         }
-      );
-
-      // 3D Card Hover Tilt Physics with GSAP
-      const cards = gsap.utils.toArray<HTMLElement>('.gsap-horizontal-card');
-      cards.forEach((card) => {
-        const onMouseMove = (e: MouseEvent) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left - rect.width / 2;
-          const y = e.clientY - rect.top - rect.height / 2;
-          const rotY = (x / (rect.width / 2)) * 6;
-          const rotX = -(y / (rect.height / 2)) * 6;
-
-          gsap.to(card, {
-            rotateY: rotY,
-            rotateX: rotX,
-            transformPerspective: 1000,
-            duration: 0.3,
-            ease: 'power2.out',
-          });
-        };
-
-        const onMouseLeave = () => {
-          gsap.to(card, {
-            rotateY: 0,
-            rotateX: 0,
-            duration: 0.6,
-            ease: 'elastic.out(1, 0.5)',
-          });
-        };
-
-        card.addEventListener('mousemove', onMouseMove);
-        card.addEventListener('mouseleave', onMouseLeave);
       });
-    }, sectionRef);
 
-    return () => ctx.revert();
-  }, []);
+      if (nearestIndex !== lastCardIndex) {
+        lastCardIndex = nearestIndex;
+        setActiveCardIndex(nearestIndex);
+      }
+
+      const maxScroll = Math.max(1, track.scrollWidth - viewport.clientWidth);
+      const percent = Math.round((viewport.scrollLeft / maxScroll) * 100);
+      if (progressBarRef.current) progressBarRef.current.style.width = `${percent}%`;
+      if (progressTextRef.current) progressTextRef.current.textContent = `${percent}%`;
+    };
+
+    const viewport = track.parentElement;
+    viewport?.addEventListener('scroll', updateRailState, { passive: true });
+
+    // The showcase is a core navigation pattern: keep its vertical-to-horizontal
+    // mapping available even when the OS asks for reduced decorative motion.
+    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const cleanupListeners: Array<() => void> = [];
+
+      cards.forEach((card) => {
+        const onMove = (event: MouseEvent) => {
+          const bounds = card.getBoundingClientRect();
+          gsap.to(card, { rotateY: ((event.clientX - bounds.left) / bounds.width - 0.5) * 4, rotateX: -((event.clientY - bounds.top) / bounds.height - 0.5) * 4, transformPerspective: 900, duration: 0.35, overwrite: 'auto', ease: 'power2.out' });
+        };
+        const onLeave = () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, overwrite: 'auto', ease: 'power2.out' });
+        card.addEventListener('mousemove', onMove);
+        card.addEventListener('mouseleave', onLeave);
+        cleanupListeners.push(() => { card.removeEventListener('mousemove', onMove); card.removeEventListener('mouseleave', onLeave); });
+      });
+
+      gsap.fromTo(track, { x: 0 }, {
+        x: () => -Math.max(0, track.scrollWidth - (viewport?.clientWidth ?? window.innerWidth)),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          pin: true,
+          scrub: 0.8,
+          start: 'top top',
+          end: () => `+=${Math.max(1, track.scrollWidth - (viewport?.clientWidth ?? window.innerWidth))}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            scrollTriggerRef.current = self;
+            const nextIndex = Math.min(Math.round(self.progress * (FEATURED_PROJECTS.length - 1)), FEATURED_PROJECTS.length - 1);
+            if (nextIndex !== lastCardIndex) {
+              lastCardIndex = nextIndex;
+              setActiveCardIndex(nextIndex);
+            }
+            const percent = Math.round(self.progress * 100);
+            if (progressBarRef.current) progressBarRef.current.style.width = `${percent}%`;
+            if (progressTextRef.current) progressTextRef.current.textContent = `${percent}%`;
+          },
+          onRefresh: (self) => { scrollTriggerRef.current = self; },
+        },
+      });
+
+      return () => { cleanupListeners.forEach((cleanup) => cleanup()); scrollTriggerRef.current = null; };
+    });
+
+    media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(cards, { y: 22, opacity: 0.65 }, {
+        y: 0,
+        opacity: 1,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 78%',
+          toggleActions: 'play none none reverse',
+        },
+      });
+    });
+
+    return () => {
+      viewport?.removeEventListener('scroll', updateRailState);
+      media.revert();
+      scrollTriggerRef.current = null;
+    };
+  }, [FEATURED_PROJECTS]);
 
   // Quick arrow navigation
   const navigateCard = (direction: 'next' | 'prev') => {
     const track = trackRef.current;
     if (!track) return;
-    const scrollDelta = direction === 'next' ? 450 : -450;
-    track.scrollBy({ left: scrollDelta, behavior: 'smooth' });
+    const trigger = scrollTriggerRef.current;
+    if (!trigger) {
+      track.parentElement?.scrollBy({ left: direction === 'next' ? 420 : -420, behavior: 'smooth' });
+      return;
+    }
+    const nextIndex = Math.max(0, Math.min(FEATURED_PROJECTS.length - 1, activeCardIndex + (direction === 'next' ? 1 : -1)));
+    const progress = nextIndex / Math.max(1, FEATURED_PROJECTS.length - 1);
+    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * progress, behavior: 'smooth' });
   };
 
   return (
@@ -118,12 +148,11 @@ export const ProjectsHorizontal: React.FC = () => {
           <div>
             <div className="label mb-xs">
               <FiLayers className="text-xs mr-xs" />
-              <span>Flagship Enterprise Systems</span>
+              <span>Selected Work</span>
             </div>
-            <h2 className="heading-lg">Production Architectures</h2>
+            <h2 className="heading-lg">Featured Systems &amp; Products</h2>
             <p className="body-md max-w-xl mt-xs">
-              Scroll down to glide through live enterprise platforms. Built with Laravel and Next.js
-              to handle heavy data operations, multi-warehouse inventory, and transactional integrity.
+              Four selected builds, from business platforms to 3D visualization. Scroll to move through the work.
             </p>
           </div>
 
@@ -148,7 +177,7 @@ export const ProjectsHorizontal: React.FC = () => {
 
             <div className="showcase-progress-wrap hidden lg:flex items-center gap-md">
               <div className="mono text-xs text-[var(--clr-accent-2)]">
-                SYSTEM 0{activeCardIndex + 1} / 0{FEATURED_PROJECTS.length} ({scrollProgress}%)
+                SYSTEM 0{activeCardIndex + 1} / 0{FEATURED_PROJECTS.length} (<span ref={progressTextRef}>0%</span>)
               </div>
               <div className="showcase-progress-bar-track">
                 <div ref={progressBarRef} className="showcase-progress-bar-fill" />
@@ -159,7 +188,7 @@ export const ProjectsHorizontal: React.FC = () => {
       </div>
 
       {/* Horizontal Track Viewport: Cards glide smoothly across screen from right to left */}
-      <div className="showcase-track-viewport">
+      <div className="showcase-track-viewport" role="region" aria-label="Featured project cards. Scroll horizontally to explore." tabIndex={0}>
         <div
           ref={trackRef}
           className="showcase-track flex flex-col lg:flex-row gap-xl will-change-transform"

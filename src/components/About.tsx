@@ -1,16 +1,47 @@
-import React from 'react';
-import { PERSONAL_INFO } from '../data/portfolioData';
-import { FiBookOpen, FiBriefcase, FiCpu, FiCheckCircle, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FiBookOpen, FiBriefcase, FiCpu, FiCheckCircle, FiGithub, FiLinkedin } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export const About: React.FC = () => {
+  const aboutRef = useRef<HTMLElement | null>(null);
+  const { experience = [], education = [], personalInfo, techStack } = usePortfolioContent();
+  const currentEducation = education[0];
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !aboutRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo('.about-credential-card', { y: 34, opacity: 0.25 }, {
+        y: 0,
+        opacity: 1,
+        duration: 0.72,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: '.about-credentials-grid', start: 'top 82%', toggleActions: 'play none none reverse' },
+      });
+      gsap.fromTo('.experience-timeline li', { x: -20, opacity: 0.2 }, {
+        x: 0,
+        opacity: 1,
+        duration: 0.5,
+        stagger: 0.1,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '.experience-timeline', start: 'top 84%', toggleActions: 'play none none reverse' },
+      });
+    }, aboutRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="section bg-[var(--clr-bg)]">
+    <section id="about" ref={aboutRef} className="section bg-[var(--clr-bg)]">
       <div className="container">
         {/* Section Header */}
         <div className="section-header-inline mb-xl">
           <div>
             <div className="label mb-sm">Background & Profile</div>
-            <h2 className="heading-lg">Engineering & Professional Credentials</h2>
+            <h2 className="heading-lg">Turning complex ideas into thoughtful digital products.</h2>
           </div>
           <p className="body-md max-w-lg">
             Grounded in rigorous computer science education and direct production experience building
@@ -19,41 +50,77 @@ export const About: React.FC = () => {
         </div>
 
         {/* Spacious 2-Column Credentials Layout (No congested cards) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-xl mb-2xl">
-          {/* Card 1: Education & Studies */}
-          <div className="about-credential-card glass-card p-6 sm:p-8 rounded-2xl border border-[var(--clr-border-2)] bg-[var(--clr-bg-card)]">
-            <div className="flex items-center justify-between mb-md">
+        <div className="about-credentials-grid grid grid-cols-1 lg:grid-cols-2 gap-xl mb-2xl">
+          {/* Card 1: Dedicated & Detailed Education Section */}
+          <div
+            id="education"
+            className="about-credential-card education-card glass-card p-6 sm:p-8 rounded-2xl border border-[var(--clr-border-2)] bg-[var(--clr-bg-card)] scroll-mt-28 relative overflow-hidden"
+          >
+            {/* Subtle corner glow */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+
+            <div className="flex items-center justify-between mb-md flex-wrap gap-sm">
               <div className="flex items-center gap-sm">
                 <div className="p-3 rounded-xl bg-[var(--clr-accent-soft)] text-[var(--clr-accent-2)]">
                   <FiBookOpen className="text-xl" />
                 </div>
                 <div>
-                  <span className="mono text-xs text-[var(--clr-accent-2)] block uppercase tracking-wider">
-                    Academic Studies
+                  <span className="mono text-xs text-[var(--clr-accent-2)] block uppercase tracking-wider font-semibold">
+                    Academic Degree // CS
                   </span>
-                  <h3 className="text-xl font-bold text-white">BS Computer Science</h3>
+                    <h3 className="text-xl font-bold text-white">{currentEducation?.degree ?? 'BS Computer Science (BSCS)'}</h3>
                 </div>
               </div>
-              <span className="badge badge-accent">7th Semester</span>
+              {currentEducation?.expectedGraduation && <span className="badge badge-accent">Expected {currentEducation.expectedGraduation}</span>}
             </div>
 
             <div className="credential-body mb-md">
-              <div className="mono text-sm text-white font-medium mb-xs">
-                SZABIST Clifton, Karachi
+              <div className="mono text-sm text-white font-medium mb-xs flex items-center gap-2">
+                <span>{currentEducation?.institution ?? 'SZABIST University · Karachi'}</span>
+                <span className="text-xs text-muted font-normal">{currentEducation?.dates ?? 'September 2023 — Spring 2027'}</span>
               </div>
-              <p className="body-sm text-[var(--clr-txt-secondary)] leading-relaxed">
-                Pursuing comprehensive computer science degree with focus on Software Engineering,
-                Relational Database Management Systems (RDBMS), Operating Systems, Distributed
-                Architectures, and Web Application Frameworks.
+              <p className="body-sm text-[var(--clr-txt-secondary)] leading-relaxed mb-sm">
+                {currentEducation?.summary ?? 'Studying computer science with a focus on software engineering, database systems, algorithms, operating systems, and distributed web platforms.'}
               </p>
+
+              {currentEducation?.expectedGraduation && <p className="education-completion-note">Expected graduation · {currentEducation.expectedGraduation}</p>}
             </div>
 
-            <div className="flex flex-wrap gap-xs pt-sm border-t border-[var(--clr-border)]">
-              <span className="project-tech-tag">Data Structures</span>
-              <span className="project-tech-tag">Database Systems</span>
-              <span className="project-tech-tag">OOP</span>
-              <span className="project-tech-tag">Software Architecture</span>
-            </div>
+            <details className="coursework-details mt-md pt-md border-t border-[var(--clr-border)]">
+              <summary className="mono text-xs text-[var(--clr-accent-2)] uppercase tracking-wider font-semibold">
+                Coursework · 4 focus areas
+              </summary>
+              <ul className="coursework-list space-y-3.5 my-2">
+                <li className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] transition-colors hover:bg-white/[0.04]">
+                  <span className="w-2 h-2 rounded-full bg-indigo-400 mt-1.5 shrink-0 shadow-[0_0_8px_rgba(129,140,248,0.5)]" />
+                  <div>
+                    <span className="text-sm font-semibold text-white block mb-0.5">Data Structures &amp; Algorithms</span>
+                    <span className="text-xs text-muted leading-relaxed">Algorithmic complexity (Big-O), tree traversals, graphs, dynamic programming, and memory efficiency.</span>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] transition-colors hover:bg-white/[0.04]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+                  <div>
+                    <span className="text-sm font-semibold text-white block mb-0.5">Database Systems &amp; ACID Transactions</span>
+                    <span className="text-xs text-muted leading-relaxed">Relational database normalization (3NF/BCNF), query planning, composite indexing, and row-level locking.</span>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] transition-colors hover:bg-white/[0.04]">
+                  <span className="w-2 h-2 rounded-full bg-purple-400 mt-1.5 shrink-0 shadow-[0_0_8px_rgba(192,132,252,0.5)]" />
+                  <div>
+                    <span className="text-sm font-semibold text-white block mb-0.5">Software Engineering Architecture</span>
+                    <span className="text-xs text-muted leading-relaxed">MVC &amp; Clean Architecture, repository patterns, RESTful API design, and distributed systems.</span>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] transition-colors hover:bg-white/[0.04]">
+                  <span className="w-2 h-2 rounded-full bg-cyan-400 mt-1.5 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                  <div>
+                    <span className="text-sm font-semibold text-white block mb-0.5">Operating Systems &amp; Computer Networks</span>
+                    <span className="text-xs text-muted leading-relaxed">Multi-threading, process IPC, memory management, TCP/IP stack, socket communication, and web protocols.</span>
+                  </div>
+                </li>
+              </ul>
+            </details>
           </div>
 
           {/* Card 2: Work Experience */}
@@ -65,31 +132,20 @@ export const About: React.FC = () => {
                 </div>
                 <div>
                   <span className="mono text-xs text-emerald-400 block uppercase tracking-wider">
-                    Industry Experience
+                    Experience in practice
                   </span>
-                  <h3 className="text-xl font-bold text-white">Software Developer Intern</h3>
+                  <h3 className="text-xl font-bold text-white">A path through product work</h3>
                 </div>
               </div>
-              <span className="badge badge-green">~6 Months</span>
             </div>
 
-            <div className="credential-body mb-md">
-              <div className="mono text-sm text-white font-medium mb-xs">
-                Apex Tech
-              </div>
-              <p className="body-sm text-[var(--clr-txt-secondary)] leading-relaxed">
-                Contributed directly to production web applications. Engineered stateless Laravel REST
-                APIs, designed normalized database schemas with transactional locking, and integrated
-                modular user interfaces for enterprise management tools.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-xs pt-sm border-t border-[var(--clr-border)]">
-              <span className="project-tech-tag">Laravel APIs</span>
-              <span className="project-tech-tag">MySQL Schemas</span>
-              <span className="project-tech-tag">Transactional Locks</span>
-              <span className="project-tech-tag">Authentication (RBAC)</span>
-            </div>
+            <ol className="experience-timeline">
+              {experience.map((item, index) => <li key={`${item.role}-${item.dates}-${index}`}>
+                <span className="experience-timeline-dot" aria-hidden="true" />
+                <div className="experience-timeline-copy"><strong>{item.role}</strong><span>{item.place}</span></div>
+                <time>{item.dates}</time>
+              </li>)}
+            </ol>
           </div>
 
           {/* Card 3: Core Specialization */}
@@ -99,7 +155,7 @@ export const About: React.FC = () => {
                 <FiCpu className="text-xl" />
               </div>
               <div>
-                <span className="mono text-xs text-cyan-400 block uppercase tracking-wider">
+              <span className="mono text-xs text-[var(--clr-accent-2)] block uppercase tracking-wider">
                   Technical Core
                 </span>
                 <h3 className="text-xl font-bold text-white">Full-Stack Business Platforms</h3>
@@ -113,11 +169,7 @@ export const About: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap gap-xs pt-sm border-t border-[var(--clr-border)]">
-              <span className="project-tech-tag">Laravel 11</span>
-              <span className="project-tech-tag">React 19</span>
-              <span className="project-tech-tag">Next.js 15</span>
-              <span className="project-tech-tag">PostgreSQL</span>
-              <span className="project-tech-tag">Python ETL</span>
+              {techStack.slice(0, 5).map((item) => <span className="project-tech-tag" key={item.name}>{item.name}</span>)}
             </div>
           </div>
 
@@ -132,21 +184,19 @@ export const About: React.FC = () => {
                   <span className="mono text-xs text-amber-400 block uppercase tracking-wider">
                     Engagement Status
                   </span>
-                  <h3 className="text-xl font-bold text-white">Available For Hire</h3>
+                  <h3 className="text-xl font-bold text-white">{personalInfo.availability}</h3>
                 </div>
               </div>
               <span className="mono text-xs text-emerald-400 font-semibold">● ACTIVE</span>
             </div>
 
             <p className="body-sm text-[var(--clr-txt-secondary)] leading-relaxed mb-md">
-              Accepting contract software development projects, enterprise business applications,
-              and full-time engineering roles. Clear communication, daily progress visibility, and
-              direct SLA response within 24 hours.
+              {personalInfo.statusNote ?? 'Open to contract software development work and engineering roles.'}
             </p>
 
             <div className="flex items-center gap-md pt-sm border-t border-[var(--clr-border)]">
               <a
-                href={PERSONAL_INFO.githubUrl}
+                href={personalInfo.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm flex items-center gap-xs"
@@ -155,7 +205,7 @@ export const About: React.FC = () => {
                 <span>GitHub: Zunoon-Ali</span>
               </a>
               <a
-                href={PERSONAL_INFO.linkedinUrl}
+                href={personalInfo.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm flex items-center gap-xs"
@@ -167,51 +217,6 @@ export const About: React.FC = () => {
           </div>
         </div>
 
-        {/* Code Profile Terminal Card */}
-        <div className="card card-inner p-6 sm:p-8 bg-[#0c0d12] border border-[var(--clr-border-2)] rounded-2xl">
-          <div className="flex items-center justify-between pb-sm mb-md border-b border-[var(--clr-border)]">
-            <div className="flex items-center gap-xs">
-              <span className="w-3 h-3 rounded-full bg-rose-500/80" />
-              <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-              <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-              <span className="mono text-xs text-muted ml-sm">zunoon_profile.ts</span>
-            </div>
-            <span className="mono text-xs text-muted">TypeScript 5.x</span>
-          </div>
-
-          <pre className="mono text-xs sm:text-sm leading-relaxed text-[var(--clr-txt-secondary)] overflow-x-auto">
-{`export const developer = {
-  name: "Zunoon Ali",
-  role: "Software Developer",
-  location: "Karachi, Pakistan",
-  education: {
-    institution: "SZABIST Clifton, Karachi",
-    degree: "BS Computer Science",
-    currentStatus: "7th Semester"
-  },
-  internshipExperience: {
-    company: "Apex Tech",
-    duration: "~6 Months",
-    coreFocus: ["Laravel REST APIs", "Database Schema Design", "RBAC Permission Control"]
-  },
-  primaryTechnologies: ["Laravel 11", "React 19", "Next.js 15", "PHP 8.3", "Python", "PostgreSQL"],
-  commercialEthos: "Clean relational schemas, zero false claims, maintainable architectures."
-};`}
-          </pre>
-
-          <div className="mt-lg pt-md border-t border-[var(--clr-border)] flex items-center justify-between flex-wrap gap-sm">
-            <div className="flex items-center gap-xs mono text-xs text-muted">
-              <FiMail className="text-sm text-[var(--clr-accent-2)]" />
-              <span>Direct Inquiries:</span>
-            </div>
-            <a
-              href={`mailto:${PERSONAL_INFO.email}`}
-              className="mono text-xs sm:text-sm text-[var(--clr-accent-2)] hover:underline font-medium"
-            >
-              {PERSONAL_INFO.email}
-            </a>
-          </div>
-        </div>
       </div>
     </section>
   );

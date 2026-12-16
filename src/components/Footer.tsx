@@ -1,95 +1,63 @@
-import React from 'react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FiArrowUpRight, FiGithub, FiLinkedin } from 'react-icons/fi';
+import { usePortfolioContent } from './PortfolioContentProvider';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export const Footer: React.FC = () => {
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const footerRef = useRef<HTMLElement | null>(null);
+  const { personalInfo } = usePortfolioContent();
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo('.footer-reveal', { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: footer, start: 'top 82%', toggleActions: 'play none none reverse' } });
+    }, footer);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <footer className="footer bg-[var(--clr-bg)]">
-      <div className="container">
-        <div className="footer-top">
+    <footer ref={footerRef} className="footer-editorial">
+      <div className="container footer-editorial-inner">
+        <div className="footer-editorial-top footer-reveal">
           <div>
-            <div className="flex items-center gap-sm mb-xs">
-              <span className="glow-dot" />
-              <span className="heading-md text-base font-semibold">{PERSONAL_INFO.name}</span>
-            </div>
-            <p className="body-sm">{PERSONAL_INFO.tagline}</p>
+            <p className="label">Have something good in mind?</p>
+            <h2>Let’s build<br /><span>something lasting.</span></h2>
           </div>
-
-          <ul className="footer-links">
-            <li>
-              <button onClick={() => scrollTo('work')} className="footer-link">
-                Work
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('services')} className="footer-link">
-                Services
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('capabilities')} className="footer-link">
-                Capabilities
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('stack')} className="footer-link">
-                Stack
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('approach')} className="footer-link">
-                Process
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('about')} className="footer-link">
-                About
-              </button>
-            </li>
-            <li>
-              <button onClick={() => scrollTo('contact')} className="footer-link">
-                Inquiry
-              </button>
-            </li>
-          </ul>
+          <a className="footer-email-cta" href={`mailto:${personalInfo.email}`}>
+            <span>{personalInfo.email}</span><FiArrowUpRight aria-hidden="true" />
+          </a>
         </div>
 
-        <div className="footer-bottom">
-          <p className="footer-copy">
-            © {new Date().getFullYear()} Zunoon Ali. Engineered with React, TypeScript & Laravel
-            architecture principles.
-          </p>
-
-          <div className="flex items-center gap-md">
-            <a
-              href={PERSONAL_INFO.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link mono text-xs"
-            >
-              GitHub ↗
-            </a>
-            <a
-              href={PERSONAL_INFO.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link mono text-xs"
-            >
-              LinkedIn ↗
-            </a>
-            <a
-              href={PERSONAL_INFO.fiverrUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link mono text-xs"
-            >
-              Fiverr ↗
-            </a>
+        <div className="footer-editorial-bottom footer-reveal">
+          <div className="footer-brand-lockup">
+            <span className="footer-monogram">ZA</span>
+            <div><strong>{personalInfo.name}</strong><span>{personalInfo.shortRole} · {personalInfo.location}</span></div>
           </div>
+
+          <nav className="footer-editorial-nav" aria-label="Footer navigation">
+            <a href="/#systems-showcase">Selected work</a>
+            <a href="/#about">About</a>
+            <Link href="/blogs">Writing</Link>
+            <a href="/#contact">Contact</a>
+          </nav>
+
+          <div className="footer-social-links" aria-label="Social profiles">
+            <a href={personalInfo.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FiGithub /></a>
+            <a href={personalInfo.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
+            {personalInfo.fiverrUrl && <a href={personalInfo.fiverrUrl} target="_blank" rel="noopener noreferrer" aria-label="Fiverr"><FiArrowUpRight /></a>}
+          </div>
+        </div>
+
+        <div className="footer-legal footer-reveal">
+          <span>© {new Date().getFullYear()} Zunoon Ali. All rights reserved.</span>
+          <span>Designed with intent · Built with Next.js</span>
         </div>
       </div>
     </footer>

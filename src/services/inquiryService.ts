@@ -1,6 +1,8 @@
 import type { InquirySubmissionPayload } from '../types/inquiry';
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID ?? 'xdkzjyyq';
+const FORMSPREE_ID = typeof process !== 'undefined'
+  ? process.env.NEXT_PUBLIC_FORMSPREE_ID ?? 'xdkzjyyq'
+  : 'xdkzjyyq';
 const FORMSPREE_URL = `https://formspree.io/f/${FORMSPREE_ID}`;
 
 export interface InquiryServiceResponse {

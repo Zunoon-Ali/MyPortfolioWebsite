@@ -1,19 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { WHAT_I_CAN_BUILD } from '../data/portfolioData';
 import { usePortfolioStore } from '../store/portfolioStore';
 import type { WhatICanBuildCategory } from '../types/portfolio';
+import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const WhatICanBuild: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>(WHAT_I_CAN_BUILD[0].id);
+  const { whatICanBuild: WHAT_I_CAN_BUILD } = usePortfolioContent();
+  const [activeTab, setActiveTab] = useState<string>(() => WHAT_I_CAN_BUILD[0]?.id ?? '');
   const { quickInquireService } = usePortfolioStore();
   const sectionRef = useRef<HTMLDivElement | null>(null);
 
   const activeCategory: WhatICanBuildCategory =
     WHAT_I_CAN_BUILD.find((c) => c.id === activeTab) || WHAT_I_CAN_BUILD[0];
+
+  useEffect(() => {
+    if (!WHAT_I_CAN_BUILD.some((category) => category.id === activeTab)) setActiveTab(WHAT_I_CAN_BUILD[0]?.id ?? '');
+  }, [WHAT_I_CAN_BUILD, activeTab]);
+
+  if (!activeCategory) return null;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
