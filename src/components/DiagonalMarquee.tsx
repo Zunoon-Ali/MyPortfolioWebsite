@@ -34,11 +34,12 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
       // up scroll reverses, and the duplicated track makes the loop seamless.
       const tracks = [trackRef1.current!, trackRef2.current!];
       const loops = tracks.map((track, index) => gsap.to(track, {
-        xPercent: -50,
-        duration: index === 0 ? 26 : 30,
+        x: () => -(track.scrollWidth / 2),
+        duration: index === 0 ? 24 : 29,
         ease: 'none',
         repeat: -1,
-        paused: true,
+        paused: false,
+        modifiers: { x: (value) => `${parseFloat(value) % (track.scrollWidth / 2)}px` },
       }));
       const setMotion = (direction: number, velocity = 0) => {
         const scale = gsap.utils.clamp(0.75, 2.4, 0.75 + Math.abs(velocity) / 1800);
@@ -55,18 +56,11 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
         marqueeRef.current?.removeEventListener('mouseleave', resumeOnHover);
       };
       ScrollTrigger.create({
-        trigger: marqueeRef.current,
-        start: 'top bottom',
-        end: 'bottom top',
-        onEnter: () => loops.forEach((loop) => loop.paused(false)),
-        onEnterBack: () => loops.forEach((loop) => loop.paused(false)),
-        onLeave: () => { setMotion(1); loops.forEach((loop) => loop.pause()); },
-        onLeaveBack: () => { setMotion(-1); loops.forEach((loop) => loop.pause()); },
+        start: 0,
         onUpdate: (self) => {
           setMotion(self.direction || 1, self.getVelocity());
         },
       });
-      ScrollTrigger.refresh();
     }, marqueeRef);
 
     return () => { removeHoverListeners(); ctx.revert(); };
