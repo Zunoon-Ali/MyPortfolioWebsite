@@ -15,7 +15,7 @@ const CAP_COLORS: Record<string, { border: string; bg: string; text: string }> =
 
 const CAP_ICONS = [FiCpu, FiServer, FiLayers, FiDatabase];
 
-export const Capabilities: React.FC = () => {
+export const Capabilities: React.FC<{ template?: string }> = ({ template = 'active-stack' }) => {
   const { capabilities: CAPABILITIES } = usePortfolioContent();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const [activeCapId, setActiveCapId] = useState<string>(CAPABILITIES[0]?.id ?? '');
@@ -61,7 +61,7 @@ export const Capabilities: React.FC = () => {
   }, [CAPABILITIES]);
 
   return (
-    <section id="capabilities" ref={sectionRef} className="section bg-[var(--clr-bg)]">
+    <section id="capabilities" ref={sectionRef} data-template={template} className="section bg-[var(--clr-bg)]">
       <div className="container">
         <div className="section-header-inline">
           <div>

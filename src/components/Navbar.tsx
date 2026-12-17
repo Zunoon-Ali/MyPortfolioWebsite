@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import gsap from 'gsap';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePortfolioStore } from '../store/portfolioStore';
@@ -22,10 +23,21 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
   const [navHidden, setNavHidden] = useState<boolean>(false);
   const { activeSection, setActiveSection, isNavOpen, toggleNav, closeNav } =
     usePortfolioStore();
-  const { personalInfo, navigation } = usePortfolioContent();
-  const links = useMemo(() => navigation?.length
+  const { personalInfo, navigation, sections } = usePortfolioContent();
+  const links = useMemo(() => {
+    const configured = navigation?.length
     ? navigation.map((item) => ({ id: item.href.replace(/^#/, ''), label: item.label, href: item.href.startsWith('/') ? item.href : undefined }))
-    : NAV_LINKS, [navigation]);
+    : NAV_LINKS;
+    const sectionFor = (id: string) => id === 'blogs' || id === '/blogs' ? 'journal' : id === 'top' ? 'hero' : id === 'about' ? 'about' : id === 'capabilities' ? 'expertise' : id === 'systems-showcase' ? 'featuredProjects' : id === 'contact' ? 'contact' : id;
+    return configured.filter((link) => sections?.find((section) => section.id === sectionFor(link.id))?.visible !== false);
+  }, [navigation, sections]);
+
+  useEffect(() => {
+    const header = document.querySelector('.portfolio-root .navbar');
+    if (!header || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.fromTo(header, { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .62, delay: .03, ease: 'power3.out', clearProps: 'transform' });
+    return () => { gsap.killTweensOf(header); };
+  }, []);
 
   useEffect(() => {
     let previousY = window.scrollY;

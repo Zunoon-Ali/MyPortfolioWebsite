@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import '../src/index.css';
 import PwaRegister from './pwa-register';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-zunoon.vercel.app'),
   title: {
     default: 'Zunoon Ali® — Full Stack Software Developer',
@@ -23,6 +23,34 @@ export const metadata: Metadata = {
   icons: { icon: '/assets/logo.png' },
   manifest: '/manifest.webmanifest',
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  let seo: Record<string, unknown> = {};
+  try {
+    const [{ db }, { siteContent }, { eq }] = await Promise.all([
+      import('@/lib/db'), import('@/lib/schema'), import('drizzle-orm'),
+    ]);
+    const [row] = await db.select({ value: siteContent.value }).from(siteContent).where(eq(siteContent.key, 'seo')).limit(1);
+    if (row?.value && typeof row.value === 'object' && !Array.isArray(row.value)) seo = row.value as Record<string, unknown>;
+  } catch {
+    // Keep default metadata if the optional content database is not available.
+  }
+
+  const title = typeof seo.title === 'string' && seo.title.trim() ? seo.title.trim() : 'Zunoon Ali® — Full Stack Software Developer';
+  const description = typeof seo.description === 'string' && seo.description.trim() ? seo.description.trim() : 'Zunoon Ali designs and builds thoughtful web applications, business systems, and digital products from Karachi, Pakistan.';
+  const canonical = typeof seo.canonical === 'string' && seo.canonical.trim() ? seo.canonical.trim() : '/';
+  const image = typeof seo.ogImage === 'string' && seo.ogImage.trim() ? seo.ogImage.trim() : '/assets/zunoon-editorial.jpeg';
+  const noIndex = typeof seo.robots === 'string' && seo.robots.toLowerCase().includes('noindex');
+  return {
+    ...baseMetadata,
+    title,
+    description,
+    alternates: { canonical },
+    robots: noIndex ? { index: false, follow: false } : baseMetadata.robots,
+    openGraph: { ...baseMetadata.openGraph, title, description, images: [{ url: image, alt: 'Zunoon Ali, Full Stack Software Developer' }] },
+    twitter: { ...baseMetadata.twitter, title, description, images: [image] },
+  };
+}
 
 export const viewport: Viewport = { themeColor: '#132337', colorScheme: 'dark light' };
 

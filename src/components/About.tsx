@@ -6,7 +6,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const About: React.FC = () => {
+export const About: React.FC<{ template?: string }> = ({ template = 'profile-split' }) => {
   const aboutRef = useRef<HTMLElement | null>(null);
   const { experience = [], education = [], personalInfo, techStack } = usePortfolioContent();
   const currentEducation = education[0];
@@ -35,7 +35,7 @@ export const About: React.FC = () => {
   }, []);
 
   return (
-    <section id="about" ref={aboutRef} className="section bg-[var(--clr-bg)]">
+    <section id="about" ref={aboutRef} data-template={template} className="section bg-[var(--clr-bg)]">
       <div className="container">
         {/* Section Header */}
         <div className="section-header-inline mb-xl">

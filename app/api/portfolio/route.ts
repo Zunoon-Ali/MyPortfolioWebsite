@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const PUBLIC_KEYS = ['portfolio', 'profile', 'projects', 'otherProjects', 'capabilities', 'skills', 'techStack', 'services', 'developmentApproach', 'experience', 'education', 'faqs', 'testimonials', 'navigation', 'theme', 'footer'] as const;
+const PUBLIC_KEYS = ['portfolio', 'profile', 'projects', 'otherProjects', 'capabilities', 'skills', 'techStack', 'services', 'developmentApproach', 'experience', 'education', 'faqs', 'testimonials', 'navigation', 'sections', 'theme', 'footer'] as const;
 const PRIVATE_FIELDS = new Set(['blogPosts', 'drafts', 'adminPassword', 'password', 'token', 'secret', 'apiKey']);
 
 function sanitizePublicContent(value: unknown): unknown {

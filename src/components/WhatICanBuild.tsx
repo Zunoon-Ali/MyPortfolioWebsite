@@ -7,7 +7,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const WhatICanBuild: React.FC = () => {
+export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'service-grid' }) => {
   const { whatICanBuild: WHAT_I_CAN_BUILD } = usePortfolioContent();
   const [activeTab, setActiveTab] = useState<string>(() => WHAT_I_CAN_BUILD[0]?.id ?? '');
   const { quickInquireService } = usePortfolioStore();
@@ -68,7 +68,7 @@ export const WhatICanBuild: React.FC = () => {
   }, [activeTab]);
 
   return (
-    <section id="services" ref={sectionRef} className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]">
+    <section id="services" ref={sectionRef} data-template={template} className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]">
       <div className="container">
         {/* Section Header */}
         <div className="section-header-inline services-header-anim">

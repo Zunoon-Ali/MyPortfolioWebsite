@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import { PORTFOLIO_DATA } from '../../src/data/portfolioData';
+import { DEFAULT_SECTION_SETTINGS, SECTION_REGISTRY, type PortfolioSection } from '../../src/data/sectionRegistry';
 
 type AuthMode = 'login' | 'otp' | 'forgot' | 'reset';
 type Content = Record<string, any>;
 const SECTIONS = [
+  { id: 'dashboard', label: 'Dashboard', key: 'dashboard', kind: 'dashboard' },
+  { id: 'sectionSettings', label: 'Sections & templates', key: 'sections', kind: 'sections' },
   { id: 'profile', label: 'Profile', key: 'profile', kind: 'object' },
   { id: 'projects', label: 'Featured work', key: 'projects', kind: 'list' },
   { id: 'otherProjects', label: 'Other projects', key: 'otherProjects', kind: 'list' },
@@ -19,6 +22,8 @@ const SECTIONS = [
   { id: 'faqs', label: 'FAQs', key: 'faqs', kind: 'list' },
   { id: 'blogPosts', label: 'Journal', key: 'blogPosts', kind: 'list' },
   { id: 'navigation', label: 'Navigation', key: 'navigation', kind: 'list' },
+  { id: 'seo', label: 'SEO settings', key: 'seo', kind: 'object' },
+  { id: 'media', label: 'Media library', key: 'mediaAssets', kind: 'media' },
 ] as const;
 
 const defaults: Content = {
@@ -34,6 +39,14 @@ const defaults: Content = {
   testimonials: PORTFOLIO_DATA.testimonials ?? [],
   faqs: PORTFOLIO_DATA.faqs ?? [],
   blogPosts: [], navigation: PORTFOLIO_DATA.navigation ?? [],
+  sections: DEFAULT_SECTION_SETTINGS,
+  mediaAssets: [
+    { key: 'portrait-editorial', url: '/assets/zunoon-editorial.jpeg', alt: 'Zunoon Ali in a dark shirt in a warmly lit studio', type: 'image/jpeg' },
+    { key: 'portrait-casual', url: '/assets/zunoon-casual.png', alt: 'Zunoon Ali wearing a black casual shirt', type: 'image/png' },
+    { key: 'portrait-blazer', url: '/assets/zunoon-blazer.jpeg', alt: 'Zunoon Ali in a dark blazer', type: 'image/jpeg' },
+    { key: 'brand-mark', url: '/assets/logo.png', alt: 'Zunoon Ali portfolio mark', type: 'image/png' },
+  ],
+  seo: { title: 'Zunoon Ali® — Full Stack Software Developer', description: 'Thoughtful web platforms and business systems, engineered from Karachi, Pakistan.', canonical: 'https://portfolio-zunoon.vercel.app/', ogImage: '/assets/zunoon-editorial.jpeg', robots: 'index, follow' },
 };
 
 const fieldsBySection: Record<string, string[]> = {
@@ -44,6 +57,7 @@ const fieldsBySection: Record<string, string[]> = {
   techStack: ['name', 'category', 'level', 'description', 'badge'], services: ['title', 'tagline', 'icon', 'supportingTech', 'services'],
   developmentApproach: ['step', 'phase', 'title', 'description', 'deliverable'], testimonials: ['name', 'role', 'company', 'quote', 'image'],
   faqs: ['question', 'answer'], blogPosts: ['title', 'slug', 'excerpt', 'coverImage', 'body', 'status'], navigation: ['label', 'href'],
+  seo: ['title', 'description', 'canonical', 'ogImage', 'robots'],
 };
 
 const humanize = (key: string) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
@@ -60,6 +74,8 @@ export default function AdminEditor() {
   const [content, setContent] = useState<Content>(defaults); const [section, setSection] = useState('profile');
   const [authenticated, setAuthenticated] = useState(false); const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(''); const [advanced, setAdvanced] = useState(false); const [raw, setRaw] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [mediaAlt, setMediaAlt] = useState('');
   const selected = SECTIONS.find((item) => item.id === section)!;
   const items = useMemo(() => Array.isArray(content[selected.key]) ? content[selected.key] : [], [content, selected.key]);
 
@@ -69,7 +85,9 @@ export default function AdminEditor() {
       const response = await fetch('/api/admin/content');
       if (!response.ok) { setMessage('Sign in first to load the saved content.'); setAuthenticated(false); return false; }
       const saved = await response.json();
-      setContent({ ...defaults, ...saved, profile: { ...defaults.profile, ...(saved.profile ?? {}) } });
+      const savedMedia: Content[] = Array.isArray(saved.mediaAssets) ? saved.mediaAssets : [];
+      const mediaByUrl = new Map([...defaults.mediaAssets, ...savedMedia].map((asset: Content) => [asset.url, asset]));
+      setContent({ ...defaults, ...saved, profile: { ...defaults.profile, ...(saved.profile ?? {}) }, mediaAssets: [...mediaByUrl.values()], sections: Array.isArray(saved.sections) ? saved.sections : DEFAULT_SECTION_SETTINGS });
       setAuthenticated(true); setMessage('Content loaded. You can now edit and publish changes.'); return true;
     } catch { setMessage('Could not reach the CMS. Check the server and try again.'); return false; }
     finally { setBusy(false); }
@@ -120,8 +138,30 @@ export default function AdminEditor() {
       return { ...current, [selected.key]: next };
     });
   };
-  const deleteItem = (index: number) => setContent((current) => ({ ...current, [selected.key]: current[selected.key].filter((_: unknown, i: number) => i !== index) }));
+  const toggleItemVisibility = (index: number) => setContent((current) => ({ ...current, [selected.key]: current[selected.key].map((item: Content, i: number) => i === index ? { ...item, status: item.status === 'draft' ? 'published' : 'draft' } : item) }));
   const addItem = () => setContent((current) => ({ ...current, [selected.key]: [...(current[selected.key] ?? []), blankFor(selected.id)] }));
+  const updateSection = (id: string, update: Partial<PortfolioSection>) => setContent((current) => ({ ...current, sections: (current.sections ?? DEFAULT_SECTION_SETTINGS).map((entry: PortfolioSection) => entry.id === id ? { ...entry, ...update } : entry) }));
+  const moveSection = (index: number, direction: -1 | 1) => setContent((current) => {
+    const list = [...(current.sections ?? DEFAULT_SECTION_SETTINGS)]; const next = index + direction;
+    if (next < 0 || next >= list.length) return current;
+    [list[index], list[next]] = [list[next], list[index]];
+    return { ...current, sections: list.map((entry, order) => ({ ...entry, displayOrder: order })) };
+  });
+  const uploadMedia = async (file?: File, alt = '') => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const form = new FormData(); form.set('file', file); form.set('alt', alt);
+      try { const image = await createImageBitmap(file); form.set('width', String(image.width)); form.set('height', String(image.height)); image.close(); } catch { throw new Error('The image could not be decoded. Choose a valid image file.'); }
+      const response = await fetch('/api/admin/media', { method: 'POST', body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Upload failed. Check the private storage configuration.');
+      setContent((current) => ({ ...current, mediaAssets: [data.asset, ...(current.mediaAssets ?? [])] }));
+      setMessage('Image uploaded. Add it to a project or journal cover, then save content.');
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Image upload failed.'); }
+    finally { setUploading(false); }
+  };
+  const setMediaField = (name: string, value: string, index: number) => setContent((current) => ({ ...current, mediaAssets: current.mediaAssets.map((asset: Content, position: number) => position === index ? { ...asset, [name]: value } : asset) }));
 
   return <main className="editorial-page admin-page">
     <div className="admin-topline"><a href="/" className="back-link">← Portfolio</a><span className="label">Private content studio</span></div>
@@ -133,11 +173,15 @@ export default function AdminEditor() {
         {mode === 'forgot' && <><label>Admin email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your admin email" /></label><button className="btn btn-primary" disabled={busy} onClick={() => void requestReset()}>Send reset code</button><button className="admin-text-button" onClick={() => setMode('login')}>Back to sign in</button></>}
         {mode === 'reset' && <><label>Reset code<input inputMode="numeric" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit code" /></label><label>New password<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" /></label><button className="btn btn-primary" disabled={busy} onClick={() => void confirmReset()}>Update password</button><button className="admin-text-button" onClick={() => setMode('login')}>Back to sign in</button></>}
       </div></section> : <>
-      <section className="admin-workspace"><aside className="admin-sidebar"><div className="admin-sidebar-title"><span>CONTENT</span><span>{SECTIONS.length}</span></div>{SECTIONS.map((item) => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setAdvanced(false); }}><span>{item.label}</span><small>{item.kind === 'list' ? (content[item.key]?.length ?? 0) : 'Edit'}</small></button>)}<div className="admin-sidebar-foot"><span className="admin-status-dot"/> Connected to portfolio CMS</div></aside>
-        <section className="admin-content-panel"><div className="admin-panel-heading"><div><p className="label">CONTENT / {selected.id.toUpperCase()}</p><h2>{selected.label}</h2></div><div className="admin-panel-actions"><button className="btn btn-secondary" onClick={() => { setRaw(JSON.stringify(content, null, 2)); setAdvanced((value) => !value); }}>{advanced ? 'Visual editor' : 'Advanced JSON'}</button><button className="btn btn-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save changes ↗'}</button></div></div>
-          {advanced ? <div className="admin-advanced"><p>Advanced mode edits the same saved content as the visual editor.</p><textarea className="admin-editor" spellCheck={false} value={raw} onChange={(e) => setRaw(e.target.value)} /><button className="btn btn-secondary" onClick={() => { try { const parsed = JSON.parse(raw); if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error(); setContent(parsed); setAdvanced(false); setMessage('JSON applied to the editor. Save to publish it.'); } catch { setMessage('JSON must be a valid object before applying.'); } }}>Apply JSON</button></div> : selected.kind === 'object' ? <div className="admin-fields-grid">{(fieldsBySection[section] ?? Object.keys(content[selected.key] ?? {})).map((key) => <label className="admin-field" key={key}><span>{humanize(key)}</span>{key === 'statement' || key === 'description' ? <textarea value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} /> : <input value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} placeholder={`Enter ${humanize(key).toLowerCase()}`} />}</label>)}</div> : <>
+      <section className="admin-workspace"><aside className="admin-sidebar"><div className="admin-sidebar-title"><span>CONTENT</span><span>{SECTIONS.length}</span></div>{SECTIONS.map((item) => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setAdvanced(false); }}><span>{item.label}</span><small>{item.kind === 'list' ? (content[item.key]?.length ?? 0) : item.kind === 'sections' ? 'Manage' : 'Edit'}</small></button>)}<div className="admin-sidebar-foot"><span className="admin-status-dot"/> Connected to portfolio CMS</div></aside>
+        <section className="admin-content-panel"><div className="admin-panel-heading"><div><p className="label">CONTENT / {selected.id.toUpperCase()}</p><h2>{selected.label}</h2></div><div className="admin-panel-actions">{!['dashboard','sectionSettings','media'].includes(section) && <button className="btn btn-secondary" onClick={() => { setRaw(JSON.stringify(content, null, 2)); setAdvanced((value) => !value); }}>{advanced ? 'Visual editor' : 'Advanced JSON'}</button>}<button className="btn btn-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save changes ↗'}</button></div></div>
+          <datalist id="portfolio-media-options">{(content.mediaAssets ?? []).map((asset: Content) => <option key={asset.key ?? asset.url} value={asset.url}>{asset.alt}</option>)}</datalist>
+          {section === 'dashboard' ? <div className="admin-dashboard"><div className="admin-welcome"><p className="label">CONTENT STUDIO / OVERVIEW</p><h3>Good work starts<br/><span>with a clear system.</span></h3><p>Choose a module to update your portfolio. Changes go live after you save and the site revalidates.</p></div><div className="admin-dashboard-stats">{SECTIONS.filter((item) => item.kind === 'list').slice(0, 6).map((item) => <button key={item.id} onClick={() => setSection(item.id)}><span>{item.label}</span><strong>{(content[item.key] ?? []).length}</strong><small>Manage collection ↗</small></button>)}</div><div className="admin-dashboard-tip"><span>↗</span><p>Section templates change the public layout while keeping your content intact. Use Preview before saving the selection.</p></div></div>
+          : section === 'sectionSettings' ? <div className="admin-section-list">{(content.sections ?? DEFAULT_SECTION_SETTINGS).map((entry: PortfolioSection, index: number) => { const definition = SECTION_REGISTRY.find((item) => item.id === entry.id)!; const template = definition.templates.find((item) => item.id === entry.template) ?? definition.templates[0]; return <article className={`admin-section-card ${entry.visible ? '' : 'is-disabled'}`} key={entry.id}><div className="admin-section-card-top"><div><span className="label">SECTION / {String(index + 1).padStart(2, '0')}</span><h3>{entry.label}</h3><p>{definition.description}</p></div><label className="admin-switch"><input type="checkbox" checked={entry.visible} onChange={(e) => updateSection(entry.id, { visible: e.target.checked })}/><span>{entry.visible ? 'Visible' : 'Hidden'}</span></label></div><div className="admin-section-controls"><label>Template<select value={entry.template} onChange={(e) => updateSection(entry.id, { template: e.target.value })}>{definition.templates.map((option) => <option value={option.id} key={option.id}>{option.label}</option>)}</select></label><label>Background<select value={entry.background} onChange={(e) => updateSection(entry.id, { background: e.target.value as PortfolioSection['background'] })}>{['navy','ivory','brown','blue','maroon'].map((color) => <option key={color} value={color}>{humanize(color)}</option>)}</select></label><label>Accent<input type="color" value={entry.accent} onChange={(e) => updateSection(entry.id, { accent: e.target.value })}/></label><label>Motion<select value={entry.animationPreset} onChange={(e) => updateSection(entry.id, { animationPreset: e.target.value as PortfolioSection['animationPreset'] })}>{['reveal','parallax','subtle','none'].map((preset) => <option key={preset} value={preset}>{humanize(preset)}</option>)}</select></label><div className="admin-order-actions"><button onClick={() => moveSection(index,-1)} disabled={index===0} aria-label={`Move ${entry.label} up`}>↑</button><button onClick={() => moveSection(index,1)} disabled={index===content.sections.length-1} aria-label={`Move ${entry.label} down`}>↓</button></div></div><div className="admin-template-preview" data-background={entry.background} style={{'--cms-accent':entry.accent} as React.CSSProperties}><span>{template.label}</span><strong>{entry.label}</strong><small>{template.note}</small><i/></div></article>; })}</div>
+          : section === 'media' ? <div className="admin-media-library"><div className="admin-media-upload"><div><p className="label">MEDIA / LIBRARY</p><h3>Add an image asset</h3><p>JPEG, PNG or WebP · up to 8 MB. Uploaded files use the private Supabase S3 configuration.</p><label className="admin-field">Accessible image description<input value={mediaAlt} onChange={(e)=>setMediaAlt(e.target.value)} placeholder="Describe the image for screen readers"/></label></div><label className="btn btn-primary">{uploading ? 'Uploading…' : 'Choose image'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={(e) => { const file=e.target.files?.[0]; void uploadMedia(file,mediaAlt); e.currentTarget.value=''; }} hidden/></label></div><div className="admin-media-grid">{(content.mediaAssets ?? []).map((asset: Content,index:number)=><article key={asset.key ?? asset.url} className="admin-media-card"><img src={asset.url} alt={asset.alt ?? ''}/><label>Alt text<input value={asset.alt ?? ''} onChange={(e)=>setMediaField('alt',e.target.value,index)}/></label><code>{asset.url}</code><button className="btn btn-secondary" onClick={()=>void navigator.clipboard?.writeText(asset.url).then(()=>setMessage('Image URL copied.'))}>Copy image URL</button></article>)}{!content.mediaAssets?.length && <p className="admin-empty">Your uploaded media will appear here. Existing static assets remain in the project library.</p>}</div></div>
+          : advanced ? <div className="admin-advanced"><p>Advanced mode edits the same saved content as the visual editor.</p><textarea className="admin-editor" spellCheck={false} value={raw} onChange={(e) => setRaw(e.target.value)} /><button className="btn btn-secondary" onClick={() => { try { const parsed = JSON.parse(raw); if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error(); setContent(parsed); setAdvanced(false); setMessage('JSON applied to the editor. Save to publish it.'); } catch { setMessage('JSON must be a valid object before applying.'); } }}>Apply JSON</button></div> : selected.kind === 'object' ? <div className="admin-fields-grid">{(fieldsBySection[section] ?? Object.keys(content[selected.key] ?? {})).map((key) => <label className="admin-field" key={key}><span>{humanize(key)}</span>{key === 'statement' || key === 'description' ? <textarea value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} /> : <input list={['ogImage','image'].includes(key)?'portfolio-media-options':undefined} value={splitText(content[selected.key]?.[key])} onChange={(e) => changeField(key, e.target.value)} placeholder={`Enter ${humanize(key).toLowerCase()}`} />}</label>)}</div> : <>
             {items.length === 0 && <div className="admin-empty"><span>↗</span><h3>No {selected.label.toLowerCase()} yet</h3><p>Add an item below; it will appear here as a draft until published.</p></div>}
-            <div className="admin-entry-list">{items.map((item: Content, index: number) => <article className="admin-entry-card" key={`${section}-${index}`}><div className="admin-entry-top"><span>ENTRY / {String(index + 1).padStart(2, '0')}</span><button onClick={() => deleteItem(index)} aria-label={`Delete ${selected.label} entry ${index + 1}`}>Remove ×</button></div><div className="admin-fields-grid">{(fieldsBySection[section] ?? Object.keys(item)).map((key) => { const longText = ['description', 'summary', 'clientProblem', 'solutionDelivered', 'architectureHighlight', 'quote', 'answer', 'body', 'excerpt', 'tagline', 'services'].includes(key); const listField = ['techStack', 'keyFeatures', 'gallery', 'tech', 'technologies', 'points', 'supportingTech'].includes(key); return <label className={`admin-field ${longText ? 'wide' : ''}`} key={key}><span>{humanize(key)}{listField && <small>Separate items with commas</small>}{key === 'services' && <small>One per line: label | description</small>}</span>{longText ? <textarea value={displayValue(section, item, key)} onChange={(e) => changeField(key, e.target.value, index)} /> : key === 'status' ? <select value={item[key] || 'draft'} onChange={(e) => changeField(key, e.target.value, index)}><option value="draft">Draft</option><option value="published">Published</option></select> : <input value={displayValue(section, item, key)} onChange={(e) => changeField(key, e.target.value, index)} placeholder={humanize(key)} />}</label>; })}</div></article>)}</div>
+            <div className="admin-entry-list">{items.map((item: Content, index: number) => <article className={`admin-entry-card ${item.status === 'draft' ? 'is-draft' : ''}`} key={`${section}-${index}`}><div className="admin-entry-top"><span>ENTRY / {String(index + 1).padStart(2, '0')} · {item.status === 'draft' ? 'DRAFT' : 'PUBLISHED'}</span><button onClick={() => toggleItemVisibility(index)} aria-label={item.status === 'draft' ? 'Publish entry' : 'Set entry to draft'}>{item.status === 'draft' ? 'Publish ↗' : 'Set draft'}</button></div><div className="admin-fields-grid">{(fieldsBySection[section] ?? Object.keys(item)).map((key) => { const longText = ['description', 'summary', 'clientProblem', 'solutionDelivered', 'architectureHighlight', 'quote', 'answer', 'body', 'excerpt', 'tagline', 'services'].includes(key); const listField = ['techStack', 'keyFeatures', 'gallery', 'tech', 'technologies', 'points', 'supportingTech'].includes(key); return <label className={`admin-field ${longText ? 'wide' : ''}`} key={key}><span>{humanize(key)}{listField && <small>Separate items with commas</small>}{key === 'services' && <small>One per line: label | description</small>}</span>{longText ? <textarea value={displayValue(section, item, key)} onChange={(e) => changeField(key, e.target.value, index)} /> : key === 'status' ? <select value={item[key] || 'draft'} onChange={(e) => changeField(key, e.target.value, index)}><option value="draft">Draft</option><option value="published">Published</option></select> : <input list={['coverImage','ogImage','image'].includes(key)?'portfolio-media-options':undefined} value={displayValue(section, item, key)} onChange={(e) => changeField(key, e.target.value, index)} placeholder={humanize(key)} />}</label>; })}</div></article>)}</div>
             <button className="admin-add-entry" onClick={addItem}><span>＋</span> Add {selected.label.replace(/s$/, '')}</button>
           </>}</section></section>
       <div className="admin-bottom-bar"><p><span className="admin-status-dot"/> {message || 'All changes are ready to save.'}</p><div><button className="btn btn-secondary" onClick={() => void load()} disabled={busy}>Reload saved content</button><button className="btn btn-primary" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save changes ↗'}</button></div></div>

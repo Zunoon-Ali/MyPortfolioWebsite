@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const STEP_COLORS = ['#d88948', '#9ccde0', '#702d40', '#f1ede5'];
 const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
 
-export const Approach: React.FC = () => {
+export const Approach: React.FC<{ template?: string }> = ({ template = 'approach-timeline' }) => {
   const { developmentApproach: DEVELOPMENT_APPROACH } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -52,6 +52,7 @@ export const Approach: React.FC = () => {
     <section
       id="approach"
       ref={sectionRef}
+      data-template={template}
       className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]"
     >
       <div className="container">

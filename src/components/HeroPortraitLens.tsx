@@ -39,11 +39,11 @@ export const HeroPortraitLens: React.FC = () => {
     <figure className="hero-portrait-wrapper">
       <div ref={frameRef} className="hero-portrait-frame hero-brand-portrait">
         <Image
-          src="/assets/zunoon-hero.png"
+          src="/assets/zunoon-editorial.jpeg"
           alt="Zunoon Ali, full stack developer"
           fill
           priority
-          sizes="(max-width: 1024px) 78vw, 38vw"
+          sizes="(max-width: 1024px) 72vw, 38vw"
           className="hero-portrait-photo"
         />
         <div className="hero-portrait-shade" aria-hidden="true" />

@@ -8,7 +8,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const ProjectsHorizontal: React.FC = () => {
+export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template = 'horizontal-showcase' }) => {
   const { featuredProjects: FEATURED_PROJECTS } = usePortfolioContent();
   const { openProject } = usePortfolioStore();
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -25,6 +25,7 @@ export const ProjectsHorizontal: React.FC = () => {
     const media = gsap.matchMedia();
     let lastCardIndex = -1;
     const cards = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('.gsap-horizontal-card'));
+    const horizontalMode = template === 'horizontal-showcase';
 
     const updateRailState = () => {
       const viewport = track.parentElement;
@@ -60,6 +61,14 @@ export const ProjectsHorizontal: React.FC = () => {
     // mapping available even when the OS asks for reduced decorative motion.
     media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       const cleanupListeners: Array<() => void> = [];
+
+      if (!horizontalMode) {
+        gsap.fromTo(cards, { y: 38, opacity: 0.35 }, {
+          y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: 'power3.out',
+          scrollTrigger: { trigger: section, start: 'top 72%', toggleActions: 'play none none reverse' },
+        });
+        return () => { scrollTriggerRef.current = null; };
+      }
 
       cards.forEach((card) => {
         const onMove = (event: MouseEvent) => {
@@ -120,7 +129,7 @@ export const ProjectsHorizontal: React.FC = () => {
       media.revert();
       scrollTriggerRef.current = null;
     };
-  }, [FEATURED_PROJECTS]);
+  }, [FEATURED_PROJECTS, template]);
 
   // Quick arrow navigation
   const navigateCard = (direction: 'next' | 'prev') => {
@@ -140,6 +149,7 @@ export const ProjectsHorizontal: React.FC = () => {
     <section
       id="systems-showcase"
       ref={sectionRef}
+      data-template={template}
       className="horizontal-showcase-section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]"
     >
       {/* Pinned Section Header */}
@@ -196,11 +206,16 @@ export const ProjectsHorizontal: React.FC = () => {
           {FEATURED_PROJECTS.map((project: FeaturedProject, idx: number) => (
             <article
               key={project.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open case study: ${project.title}`}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProject(project); } }}
               className={`showcase-card gsap-horizontal-card glass-card flex flex-col justify-between cursor-pointer ${
                 idx === activeCardIndex ? 'active-showcase-card' : ''
               }`}
               onClick={() => openProject(project)}
             >
+              {project.coverImage && <img className="showcase-cover-image" src={project.coverImage} alt={`${project.title} project preview`} loading="lazy" />}
               <div>
                 {/* Card Header: Number & Category Badge */}
                 <div className="flex items-center justify-between mb-md">

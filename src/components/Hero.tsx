@@ -116,15 +116,15 @@ export const Hero: React.FC<HeroProps> = ({ loadingComplete = true }) => {
             <p className="hero-kicker gsap-hero-pill">{personalInfo.name.toUpperCase()}® <span>/</span> {personalInfo.shortRole.toUpperCase()} <span>/</span> {personalInfo.location.toUpperCase()}</p>
 
             {/* Name-first identity */}
-            <h1 className="hero-title hero-title-monumental gsap-hero-title" aria-label="I build digital experiences that work">
-              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">I build digital</span></span>
-              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">experiences</span></span>
-              <span className="hero-title-line-mask"><span className="hero-role-line hero-title-line">that work.</span></span>
+            <h1 className="hero-title hero-title-monumental gsap-hero-title" aria-label="I engineer digital experiences that move business forward">
+              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">I engineer digital</span></span>
+              <span className="hero-title-line-mask"><span className="hero-name-line hero-title-line">experiences that</span></span>
+              <span className="hero-title-line-mask"><span className="hero-role-line hero-title-line">move business forward.</span></span>
             </h1>
 
             {/* One clear point of view */}
             <p className="hero-subtitle hero-subtitle-spacious gsap-hero-sub">
-              I build thoughtful digital products and business software that make complex work feel simple.
+              Thoughtful web platforms and business systems, engineered to turn complex work into clear, dependable products.
             </p>
 
             {/* Compact primary actions */}

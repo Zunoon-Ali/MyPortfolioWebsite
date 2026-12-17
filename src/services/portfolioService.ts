@@ -1,5 +1,6 @@
 import type { PortfolioData, FeaturedProject } from '../types/portfolio';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
+import { normalizeSectionSettings } from '../data/sectionRegistry';
 
 type Entry = Record<string, unknown>;
 const isEntry = (value: unknown): value is Entry => Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -123,5 +124,6 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
     faqs: normalizeFaqs(content.faqs),
     testimonials: normalizeTestimonials(content.testimonials),
     navigation: normalizeList(content.navigation, base.navigation ?? []),
+    sections: normalizeSectionSettings(content.sections),
   };
 }

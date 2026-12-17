@@ -23,8 +23,55 @@ import { PortfolioContentProvider } from './components/PortfolioContentProvider'
 import { FAQ } from './components/FAQ';
 import { Testimonials } from './components/Testimonials';
 import { BackToTop } from './components/BackToTop';
+import { DEFAULT_SECTION_SETTINGS, type PortfolioSection } from './data/sectionRegistry';
+import { usePortfolioContent } from './components/PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const renderSection = (section: PortfolioSection) => {
+  switch (section.id) {
+    case 'hero': return <Hero loadingComplete />;
+    case 'marquee': return <DiagonalMarquee template={section.template} />;
+    case 'philosophy': return <Intro />;
+    case 'featuredProjects': return <ProjectsHorizontal template={section.template} />;
+    case 'otherProjects': return <ProjectsSection template={section.template} />;
+    case 'services': return <WhatICanBuild template={section.template} />;
+    case 'expertise': return <Capabilities template={section.template} />;
+    case 'technology': return <TechStack />;
+    case 'about': return <About template={section.template} />;
+    case 'development': return <Approach template={section.template} />;
+    case 'testimonials': return <Testimonials />;
+    case 'faq': return <FAQ />;
+    case 'contact': return <Contact />;
+    default: return null;
+  }
+};
+
+const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+  const { sections } = usePortfolioContent();
+  const sectionSettings = sections?.length ? sections : DEFAULT_SECTION_SETTINGS;
+  return <div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
+    <Navbar theme={theme} onToggleTheme={onToggleTheme} />
+    <main id="main-content">
+      {sectionSettings.filter((section) => section.visible && section.id !== 'footer' && section.id !== 'journal').map((section) => (
+        <div
+          key={section.id}
+          className="portfolio-section-shell"
+          data-cms-section={section.id}
+          data-background={section.background}
+          data-animation={section.animationPreset}
+          style={{ '--cms-accent': section.accent } as React.CSSProperties}
+        >
+          {renderSection(section)}
+        </div>
+      ))}
+    </main>
+    {sectionSettings.find((section) => section.id === 'footer')?.visible !== false && <Footer />}
+    <ProjectModal />
+    <AIChatbot />
+    <BackToTop />
+  </div>;
+};
 
 export const App: React.FC = () => {
   const loadingComplete = true;
@@ -67,62 +114,7 @@ export const App: React.FC = () => {
     }
   }, [loadingComplete]);
 
-  return (
-    <QueryClientProvider client={queryClient}><PortfolioContentProvider><div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
-      {/* Sticky Frosted Glass Header with WhatsApp */}
-      <Navbar theme={theme} onToggleTheme={toggleTheme} />
-
-      {/* Main Content */}
-      <main id="main-content">
-        {/* HERO: 2-col layout, AI avatar with magical wand hover-reveal, background video, magnetic CTAs */}
-        <Hero loadingComplete={loadingComplete} />
-
-        {/* Core Philosophy + 3 pillars */}
-        <Intro />
-
-        {/* Single pinned project rail: vertical scroll drives the cards forward and backward. */}
-        <ProjectsHorizontal />
-
-        {/* Smaller interactive builds follow the featured project rail. */}
-        <ProjectsSection />
-
-        {/* Services with category tabs and quick-inquire integration */}
-        <WhatICanBuild />
-
-        {/* Diagonal GSAP continuous marquee text band */}
-        <DiagonalMarquee />
-
-        {/* Engineering capabilities with horizontal scroll-reveal */}
-        <Capabilities />
-
-        {/* GSAP continuous list marquee ticker + interactive 3D tech stack cards */}
-        <TechStack />
-
-        {/* Step-by-step development process */}
-        <Approach />
-
-        {/* About section with accurate Master Profile + code card */}
-        <About />
-
-        <Testimonials />
-
-        <FAQ />
-
-        {/* Project Inquiry Form + WhatsApp card + Formspree submission */}
-        <Contact />
-      </main>
-
-      {/* Footer */}
-      <Footer />
-
-      {/* Case Study Modal (Zustand-controlled, keyboard-closeable) */}
-      <ProjectModal />
-
-      {/* AI Chatbot Terminal Widget */}
-      <AIChatbot />
-      <BackToTop />
-    </div></PortfolioContentProvider></QueryClientProvider>
-  );
+  return <QueryClientProvider client={queryClient}><PortfolioContentProvider><PortfolioExperience theme={theme} onToggleTheme={toggleTheme} /></PortfolioContentProvider></QueryClientProvider>;
 };
 
 export default App;

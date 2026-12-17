@@ -159,4 +159,5 @@ export interface PortfolioData {
   faqs?: FAQRecord[];
   testimonials?: TestimonialRecord[];
   navigation?: { label: string; href: string; displayOrder?: number; status?: 'published' | 'draft' }[];
+  sections?: import('../data/sectionRegistry').PortfolioSection[];
 }

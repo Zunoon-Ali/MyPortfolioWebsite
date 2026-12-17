@@ -6,7 +6,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const ProjectsSection: React.FC = () => {
+export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'workshop-list' }) => {
   const { otherProjects } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -24,7 +24,7 @@ export const ProjectsSection: React.FC = () => {
   if (!otherProjects.length) return null;
 
   return (
-    <section id="small-projects" ref={sectionRef} className="section other-work-section">
+    <section id="small-projects" ref={sectionRef} data-template={template} className="section other-work-section">
       <div className="container">
         <div className="other-work-heading">
           <div>
