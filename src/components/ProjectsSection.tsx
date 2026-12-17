@@ -13,9 +13,24 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
   useEffect(() => {
     if (!sectionRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo('.mini-project-card', { y: 34, opacity: 0, rotateX: 5 }, {
-        y: 0, opacity: 1, rotateX: 0, duration: 0.72, stagger: 0.1, ease: 'power3.out',
+      const cards = gsap.utils.toArray<HTMLElement>('.mini-project-card');
+      gsap.fromTo(cards, { y: 54, opacity: 0, rotateX: 9, scale: .96 }, {
+        y: 0, opacity: 1, rotateX: 0, scale: 1, duration: .9, stagger: .13, ease: 'expo.out',
         scrollTrigger: { trigger: sectionRef.current, start: 'top 78%', toggleActions: 'play none none reverse' },
+      });
+      cards.forEach((card) => {
+        const move = (event: MouseEvent) => {
+          const rect = card.getBoundingClientRect();
+          const x = event.clientX - rect.left;
+          const y = event.clientY - rect.top;
+          card.style.setProperty('--pointer-x', `${x}px`);
+          card.style.setProperty('--pointer-y', `${y}px`);
+          gsap.to(card, { rotateY: ((x / rect.width) - .5) * 5, rotateX: -((y / rect.height) - .5) * 5, y: -7, transformPerspective: 1000, duration: .32, ease: 'power2.out', overwrite: 'auto' });
+        };
+        const leave = () => gsap.to(card, { rotateY: 0, rotateX: 0, y: 0, duration: .65, ease: 'elastic.out(1,.55)', overwrite: 'auto' });
+        card.addEventListener('mousemove', move);
+        card.addEventListener('mouseleave', leave);
+        ctx.add(() => { card.removeEventListener('mousemove', move); card.removeEventListener('mouseleave', leave); });
       });
     }, sectionRef);
     return () => ctx.revert();

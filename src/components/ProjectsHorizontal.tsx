@@ -79,6 +79,13 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
         card.addEventListener('mousemove', onMove);
         card.addEventListener('mouseleave', onLeave);
         cleanupListeners.push(() => { card.removeEventListener('mousemove', onMove); card.removeEventListener('mouseleave', onLeave); });
+        const onSpotlight = (event: MouseEvent) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--pointer-x', `${event.clientX - rect.left}px`);
+          card.style.setProperty('--pointer-y', `${event.clientY - rect.top}px`);
+        };
+        card.addEventListener('mousemove', onSpotlight);
+        cleanupListeners.push(() => card.removeEventListener('mousemove', onSpotlight));
       });
 
       gsap.fromTo(track, { x: 0 }, {
