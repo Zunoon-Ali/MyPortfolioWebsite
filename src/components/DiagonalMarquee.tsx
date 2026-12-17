@@ -33,34 +33,22 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
       // ScrollTrigger changes timeScale and direction: down scroll advances,
       // up scroll reverses, and the duplicated track makes the loop seamless.
       const tracks = [trackRef1.current!, trackRef2.current!];
-      const loops = tracks.map((track, index) => gsap.to(track, {
-        x: () => -(track.scrollWidth / 2),
-        duration: index === 0 ? 24 : 29,
-        ease: 'none',
-        repeat: -1,
-        paused: false,
-        modifiers: { x: (value) => `${parseFloat(value) % (track.scrollWidth / 2)}px` },
-      }));
       const setMotion = (direction: number, velocity = 0) => {
-        const scale = gsap.utils.clamp(0.75, 2.4, 0.75 + Math.abs(velocity) / 1800);
-        loops.forEach((loop, index) => loop.timeScale(scale * direction * (index === 1 ? -1 : 1)));
+        const speed = gsap.utils.clamp(1, 2.3, 1 + Math.abs(velocity) / 2200);
+        tracks.forEach((track, index) => {
+          track.style.setProperty('--marquee-speed', `${(index === 0 ? 26 : 31) / speed}s`);
+          track.style.setProperty('--marquee-direction', direction * (index === 1 ? -1 : 1) < 0 ? 'reverse' : 'normal');
+        });
       };
-      const pauseOnHover = () => loops.forEach((loop) => loop.pause());
-      // `play()` forces forward playback, which cancels the negative timeScale
-      // used when the visitor scrolls upward. Unpausing preserves direction.
-      const resumeOnHover = () => loops.forEach((loop) => loop.paused(false));
+      const pauseOnHover = () => tracks.forEach((track) => { track.style.animationPlayState = 'paused'; });
+      const resumeOnHover = () => tracks.forEach((track) => { track.style.animationPlayState = 'running'; });
       marqueeRef.current?.addEventListener('mouseenter', pauseOnHover);
       marqueeRef.current?.addEventListener('mouseleave', resumeOnHover);
       removeHoverListeners = () => {
         marqueeRef.current?.removeEventListener('mouseenter', pauseOnHover);
         marqueeRef.current?.removeEventListener('mouseleave', resumeOnHover);
       };
-      ScrollTrigger.create({
-        start: 0,
-        onUpdate: (self) => {
-          setMotion(self.direction || 1, self.getVelocity());
-        },
-      });
+      ScrollTrigger.create({ start: 0, onUpdate: (self) => setMotion(self.direction || 1, self.getVelocity()) });
     }, marqueeRef);
 
     return () => { removeHoverListeners(); ctx.revert(); };

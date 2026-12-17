@@ -59,7 +59,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
 
     // The showcase is a core navigation pattern: keep its vertical-to-horizontal
     // mapping available even when the OS asks for reduced decorative motion.
-    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(min-width: 1024px)', () => {
       const cleanupListeners: Array<() => void> = [];
 
       if (!horizontalMode) {
@@ -109,19 +109,9 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
       return () => { cleanupListeners.forEach((cleanup) => cleanup()); scrollTriggerRef.current = null; };
     });
 
-    media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(cards, { y: 22, opacity: 0.65 }, {
-        y: 0,
-        opacity: 1,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 78%',
-          toggleActions: 'play none none reverse',
-        },
-      });
+    media.add('(max-width: 1023px)', () => {
+      if (horizontalMode) return;
+      gsap.fromTo(cards, { y: 22, opacity: 0.65 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: section, start: 'top 78%', toggleActions: 'play none none reverse' } });
     });
 
     return () => {
