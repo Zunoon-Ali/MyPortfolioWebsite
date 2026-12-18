@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSiteOrigin } from '@/lib/siteOrigin';
 
 export const runtime = 'nodejs';
 
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Google OAuth is not configured.' }, { status: 500 });
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+  const origin = getSiteOrigin(request.nextUrl.origin);
   const redirectUri = `${origin}/api/admin/google/callback`;
   const params = new URLSearchParams({
     client_id: clientId,

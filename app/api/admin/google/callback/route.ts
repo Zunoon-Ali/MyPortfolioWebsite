@@ -3,12 +3,13 @@ import { eq } from 'drizzle-orm';
 import { createAdminSession } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { adminUsers } from '@/lib/schema';
+import { getSiteOrigin } from '@/lib/siteOrigin';
 
 export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get('code');
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+  const origin = getSiteOrigin(request.nextUrl.origin);
   if (!code) {
     return NextResponse.redirect(`${origin}/admin?error=google_cancelled`);
   }
