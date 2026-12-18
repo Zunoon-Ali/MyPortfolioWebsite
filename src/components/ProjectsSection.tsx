@@ -52,6 +52,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
+              {item.image && <span className="mini-project-preview"><img src={item.image} alt={`${item.title} project artwork`} loading="lazy"/><span>PROJECT ARTWORK</span></span>}
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>

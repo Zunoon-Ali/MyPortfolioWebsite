@@ -25,28 +25,38 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
 
     let removeHoverListeners = () => {};
     const ctx = gsap.context(() => {
-      gsap.set([trackRef1.current, trackRef2.current], { x: 0 });
-
-      if (prefersReducedMotion) return;
-
-      // GSAP owns the loop, so transforms cannot conflict with a CSS keyframe.
-      // ScrollTrigger changes timeScale and direction: down scroll advances,
-      // up scroll reverses, and the duplicated track makes the loop seamless.
       const tracks = [trackRef1.current!, trackRef2.current!];
-      const setMotion = (direction: number, velocity = 0) => {
-        const speed = gsap.utils.clamp(1, 2.3, 1 + Math.abs(velocity) / 2200);
-        tracks.forEach((track, index) => {
-          track.style.setProperty('--marquee-speed', `${(index === 0 ? 26 : 31) / speed}s`);
-          track.style.setProperty('--marquee-direction', direction * (index === 1 ? -1 : 1) < 0 ? 'reverse' : 'normal');
-        });
+      const distance = () => tracks.map((track) => track.scrollWidth / 2);
+      let loops: gsap.core.Tween[] = [];
+      const startLoops = () => {
+        loops.forEach((loop) => loop.kill());
+        const [firstDistance, secondDistance] = distance();
+        gsap.set(tracks[0], { x: 0 });
+        gsap.set(tracks[1], { x: -secondDistance });
+        if (prefersReducedMotion) return;
+        loops = [
+          gsap.to(tracks[0], { x: -firstDistance, duration: 32, repeat: -1, ease: 'none' }),
+          gsap.to(tracks[1], { x: 0, duration: 38, repeat: -1, ease: 'none' }),
+        ];
       };
-      const pauseOnHover = () => tracks.forEach((track) => { track.style.animationPlayState = 'paused'; });
-      const resumeOnHover = () => tracks.forEach((track) => { track.style.animationPlayState = 'running'; });
+      startLoops();
+      const handleResize = () => startLoops();
+      window.addEventListener('resize', handleResize);
+      const resizeObserver = new ResizeObserver(handleResize);
+      tracks.forEach((track) => resizeObserver.observe(track));
+      const setMotion = (direction: number, velocity = 0) => {
+        const speed = gsap.utils.clamp(0.8, 2, 1 + Math.abs(velocity) / 2800);
+        loops.forEach((loop, index) => loop.timeScale((direction * (index === 1 ? -1 : 1)) * speed));
+      };
+      const pauseOnHover = () => loops.forEach((loop) => loop.pause());
+      const resumeOnHover = () => loops.forEach((loop) => loop.resume());
       marqueeRef.current?.addEventListener('mouseenter', pauseOnHover);
       marqueeRef.current?.addEventListener('mouseleave', resumeOnHover);
       removeHoverListeners = () => {
         marqueeRef.current?.removeEventListener('mouseenter', pauseOnHover);
         marqueeRef.current?.removeEventListener('mouseleave', resumeOnHover);
+        window.removeEventListener('resize', handleResize);
+        resizeObserver.disconnect();
       };
       ScrollTrigger.create({ start: 0, onUpdate: (self) => setMotion(self.direction || 1, self.getVelocity()) });
     }, marqueeRef);

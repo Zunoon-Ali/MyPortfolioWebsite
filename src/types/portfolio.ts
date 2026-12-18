@@ -83,6 +83,7 @@ export interface OtherProject {
   description: string;
   tech: string[];
   link: string;
+  image?: string;
 }
 
 export interface Capability {

@@ -32,6 +32,16 @@ const QUICK_COMMANDS = [
   'cat contact.txt',
 ];
 
+function cleanTerminalText(value: string) {
+  return value
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/g, '$1')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|$)/g, '$1$2')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '• ');
+}
+
 // Context for the portfolio assistant
 const SYSTEM_GUIDANCE = `You are the portfolio assistant. Answer warmly, accurately, and concisely using only the current portfolio context supplied below. Do not invent project results, employment details, contact information, testimonials, or availability. If a detail is missing, say so and offer the contact section.`;
 
@@ -331,8 +341,8 @@ Feel free to ask any questions about programming, tech stacks, university life a
                       <span className="mono text-[11px] text-white/40">{msg.time}</span>
                     </div>
 
-                    <div className="mono text-xs sm:text-sm text-white/95 leading-relaxed m-0 whitespace-pre-wrap">
-                      {msg.text}
+                    <div className="mono text-xs sm:text-sm text-white/95 leading-relaxed m-0 whitespace-pre-wrap terminal-response-text">
+                      {cleanTerminalText(msg.text)}
                     </div>
 
                     {/* Action Links */}

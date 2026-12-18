@@ -128,6 +128,22 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     githubUrl: '',
     badge: 'Management System',
   },
+  {
+    id: 'kpink-studio',
+    number: '05',
+    title: 'KPink Studio',
+    subtitle: 'A complete storefront for a growing beauty brand',
+    category: 'E-commerce / Brand Platform',
+    techStack: ['React', 'Commerce APIs', 'Product Catalog', 'Responsive UI'],
+    clientProblem: 'The brand needed a polished online storefront for a growing range of beauty products and customer content.',
+    solutionDelivered: 'A full-stack e-commerce experience with product discovery and brand content managed in one place.',
+    architectureHighlight: 'Composable storefront with dynamic product collections, product galleries, FAQ, testimonial, journal, and content management features.',
+    role: 'Full-Stack Developer',
+    keyFeatures: ['Dynamic product catalog and collections', 'Product galleries', 'FAQ and testimonial sections', 'Journal and content management'],
+    liveUrl: null,
+    githubUrl: '',
+    badge: 'E-commerce Platform',
+  },
 ];
 
 export const OTHER_PROJECTS: OtherProject[] = [
@@ -137,6 +153,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Interactive gaming discovery platform with high-performance responsive UI, dynamic search filtering, and fluid GSAP micro-animations.',
     tech: ['React', 'Tailwind CSS', 'GSAP'],
     link: 'https://nova-gamiing-hub.netlify.app/',
+    image: '/assets/nova-hub.webp',
   },
   {
     title: 'TaskFlow Productivity UI',
@@ -144,6 +161,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Responsive productivity management dashboard featuring drag-friendly task states, sticky navigation, and optimized device layouts.',
     tech: ['React', 'Tailwind CSS', 'State Management'],
     link: 'https://taskflow-clone.netlify.app/',
+    image: '/assets/taskflow.jpg',
   },
   {
     title: 'Kovee GSAP Interactive Experience',
@@ -151,6 +169,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Visually arresting desktop landing experience engineered with GSAP timeline sequencing, scroll triggers, and typography choreography.',
     tech: ['JavaScript', 'GSAP', 'ScrollTrigger'],
     link: 'https://kove-gsap-desktop-prev.netlify.app/',
+    image: '/assets/kovee.png',
   },
   {
     title: 'FocusList Tracker',
@@ -158,6 +177,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Minimalist task tracking utility designed with state-based filtering, local persistence, and distraction-free typography.',
     tech: ['React', 'CSS Modules'],
     link: 'https://focuslist-track.netlify.app/',
+    image: '/assets/focusList.png',
   },
 ];
 
