@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PORTFOLIO_DATA } from '../../src/data/portfolioData';
 import { DEFAULT_SECTION_SETTINGS, SECTION_REGISTRY, type PortfolioSection } from '../../src/data/sectionRegistry';
 import { BackToTop } from '../../src/components/BackToTop';
@@ -82,6 +82,24 @@ export default function AdminEditor() {
   const [mediaAlt, setMediaAlt] = useState('');
   const selected = SECTIONS.find((item) => item.id === section)!;
   const items = useMemo(() => Array.isArray(content[selected.key]) ? content[selected.key] : [], [content, selected.key]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const error = url.searchParams.get('error');
+    if (!error) return;
+
+    const messages: Record<string, string> = {
+      google_cancelled: 'Google sign-in was cancelled. Try again or use email and password.',
+      google_not_configured: 'Google sign-in is missing its server configuration.',
+      google_token_failed: 'Google sign-in could not exchange the code. Check the exact authorized redirect URI in Google Cloud Console.',
+      google_no_token: 'Google did not return an access token. Try the sign-in again.',
+      google_unverified_email: 'Google did not return a verified email address.',
+      unauthorized_email: 'This Google account is not approved for the portfolio CMS.',
+    };
+    setMessage(messages[error] || 'Google sign-in did not complete. Try again or use email and password.');
+    url.searchParams.delete('error');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
 
   const load = async () => {
     setBusy(true);

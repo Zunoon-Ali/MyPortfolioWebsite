@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
+import type * as ThreeTypes from 'three';
 
 /** A lightweight, decorative WebGL layer; the hero remains complete without WebGL. */
 export function HeroAmbientCanvas() {
@@ -18,7 +18,21 @@ export function HeroAmbientCanvas() {
       return;
     }
 
-    let renderer: THREE.WebGLRenderer;
+    let disposed = false;
+    let cleanup = () => {};
+    const initialize = async () => {
+      let THREE: typeof import('three');
+      try {
+        // Keep Three.js out of the initial portfolio bundle. The decorative
+        // canvas is only requested on desktop pointers after the hero mounts.
+        THREE = await import('three');
+      } catch {
+        host.dataset.webgl = 'unavailable';
+        return;
+      }
+      if (disposed) return;
+
+    let renderer: ThreeTypes.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' });
     } catch {
@@ -74,7 +88,6 @@ export function HeroAmbientCanvas() {
 
     let frame = 0;
     let active = true;
-    let disposed = false;
     const pointer = { x: 0, y: 0 };
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();
@@ -111,20 +124,27 @@ export function HeroAmbientCanvas() {
     if (!reducedMotion) frame = window.requestAnimationFrame(render);
     else renderer.render(scene, camera);
 
-    return () => {
+    cleanup = () => {
       disposed = true;
       window.cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onPointerMove);
       observer.disconnect();
       resizeObserver.disconnect();
       particleGeometry.dispose();
-      (particles.material as THREE.Material).dispose();
+      (particles.material as ThreeTypes.Material).dispose();
       ring.geometry.dispose();
       ring.material.dispose();
       orbit.geometry.dispose();
       orbitMaterial.dispose();
       renderer.dispose();
       renderer.domElement.remove();
+    };
+    };
+
+    void initialize();
+    return () => {
+      disposed = true;
+      cleanup();
     };
   }, []);
 
