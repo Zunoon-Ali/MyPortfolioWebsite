@@ -4,15 +4,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 
-const ProjectInterfacePreview: React.FC<{ title: string; image?: string; link: string; index: number }> = ({ title, image, link, index }) => (
+const ProjectInterfacePreview: React.FC<{ title: string; image?: string; index: number }> = ({ title, image, index }) => (
   <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" style={{ '--mini-preview-index': index } as React.CSSProperties}>
-    <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small>{image && <img src={image} alt="" loading="lazy" />}</span>
+    <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small><span>{title}</span></span>
     <span className="mini-ui-window">
-      <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
-      <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+      {image ? <img className="mini-ui-site-shot" src={image} alt="" loading="lazy" decoding="async" /> : <>
+        <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
+        <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+      </>}
     </span>
-    <iframe className="mini-ui-liveframe" src={link} title={`${title} live interface preview`} loading="lazy" tabIndex={-1} sandbox="allow-scripts allow-same-origin allow-forms" />
-    <span className="mini-ui-caption">INTERFACE OVERVIEW</span>
+    <span className="mini-ui-caption">SITE PREVIEW</span>
   </span>
 );
 
@@ -64,7 +65,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
-              <ProjectInterfacePreview title={item.title} image={item.image} link={item.link} index={index} />
+              <ProjectInterfacePreview title={item.title} image={item.image} index={index} />
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>

@@ -11,6 +11,13 @@ export function HeroAmbientCanvas() {
     const host = hostRef.current;
     if (!host) return;
 
+    // Keep the hero's CSS ambient glow on phones. WebGL is decorative here and
+    // can exhaust GPU memory on mobile browsers when combined with page motion.
+    if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
+      host.dataset.webgl = 'mobile-disabled';
+      return;
+    }
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' });
