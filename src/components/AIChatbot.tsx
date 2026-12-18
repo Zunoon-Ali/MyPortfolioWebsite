@@ -47,14 +47,14 @@ const SYSTEM_GUIDANCE = `You are the portfolio assistant. Answer warmly, accurat
 
 export const AIChatbot: React.FC = () => {
   const { personalInfo, featuredProjects, otherProjects, techStack, experience, education, capabilities, whatICanBuild, developmentApproach, faqs } = usePortfolioContent();
-  const assistantContext = useMemo(() => `${SYSTEM_GUIDANCE}\n\nPROFILE\n${JSON.stringify(personalInfo)}\n\nFEATURED PROJECTS\n${JSON.stringify(featuredProjects)}\n\nOTHER PROJECTS\n${JSON.stringify(otherProjects)}\n\nSERVICES\n${JSON.stringify(whatICanBuild)}\n\nCAPABILITIES\n${JSON.stringify(capabilities)}\n\nEXPERIENCE\n${JSON.stringify(experience ?? [])}\n\nEDUCATION\n${JSON.stringify(education ?? [])}\n\nTECHNOLOGY\n${JSON.stringify(techStack)}\n\nDEVELOPMENT PROCESS\n${JSON.stringify(developmentApproach)}\n\nFAQ\n${JSON.stringify(faqs ?? [])}`, [personalInfo, featuredProjects, otherProjects, techStack, experience, education, capabilities, whatICanBuild, developmentApproach, faqs]);
+  const assistantContext = useMemo(() => `${SYSTEM_GUIDANCE}\n\nPROFILE\n${JSON.stringify(personalInfo)}\n\nEXPERIENCE\n${JSON.stringify(experience ?? [])}\n\nEDUCATION\n${JSON.stringify(education ?? [])}\n\nSERVICES\n${JSON.stringify(whatICanBuild)}\n\nCAPABILITIES\n${JSON.stringify(capabilities)}\n\nTECHNOLOGY\n${JSON.stringify(techStack)}\n\nFAQ\n${JSON.stringify(faqs ?? [])}\n\nFEATURED PROJECTS\n${JSON.stringify(featuredProjects)}\n\nOTHER PROJECTS\n${JSON.stringify(otherProjects)}\n\nDEVELOPMENT PROCESS\n${JSON.stringify(developmentApproach)}`, [personalInfo, featuredProjects, otherProjects, techStack, experience, education, capabilities, whatICanBuild, developmentApproach, faqs]);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [inputValue, setInputValue] = useState<string>('');
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Rate limiting (max 5 messages per minute)
+  // Match the server-side limit so a short portfolio Q&A does not stop early.
   const messageTimestamps = useRef<number[]>([]);
 
   useEffect(() => {
@@ -186,12 +186,12 @@ Feel free to ask any questions about programming, tech stacks, university life a
     // Mirror the server-side limit for faster user feedback.
     const now = Date.now();
     messageTimestamps.current = messageTimestamps.current.filter((t) => now - t < 5 * 60 * 1000);
-    if (messageTimestamps.current.length >= 5) {
+    if (messageTimestamps.current.length >= 20) {
       const rateLimitMsg: Message = {
         id: `msg-${now}`,
         sender: 'ai',
         source: 'kernel',
-        text: "Rate limit reached (5 messages every 5 minutes). Please wait before sending another message, or connect with Zunoon on WhatsApp.",
+        text: "That is a lot of questions for a short time. Please wait a few minutes, or contact Zunoon directly on WhatsApp.",
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         links: [
           {
@@ -217,10 +217,32 @@ Feel free to ask any questions about programming, tech stacks, university life a
     if (!textToSend) setInputValue('');
     setIsTyping(true);
 
-    // Ask the server-side portfolio assistant.
-    let replyText = await callAssistantAPI(raw, assistantContext);
+    const normalizedQuery = raw.trim().toLowerCase();
+    const quickFileCommand = /^cat\s+(projects|education|experience|tech-stack|contact)\.txt$/i.test(raw.trim());
+    const automationRoleQuestion = normalizedQuery.includes('automation') &&
+      /(available|availability|role|job|junior|hire|hiring|freelance)/i.test(normalizedQuery);
+
+    // The structured CMS data is the source of truth for terminal commands and
+    // explicit availability questions. Answer these locally, without an LLM
+    // guess or a wasted API request.
+    let replyText: string | null = null;
     let source: 'assistant' | 'kernel' = 'assistant';
     let links: Message['links'] = undefined;
+    if (quickFileCommand) {
+      const fallback = generateContextualAnswer(raw);
+      replyText = fallback.text;
+      links = fallback.links;
+      source = 'kernel';
+    } else if (automationRoleQuestion) {
+      const automation = whatICanBuild.find((category) => /automation/i.test(category.title));
+      const services = automation?.services.map((service) => service.label).join(', ');
+      replyText = `${personalInfo.name} is listed as available for projects and engineering roles. The portfolio includes automation work${services ? ` such as ${services}` : ''}. It does not name a specific junior automation vacancy or employment terms, so please contact Zunoon to confirm the role fit.`;
+      links = [{ label: 'Discuss a role', url: '#contact' }, { label: 'Chat on WhatsApp', url: personalInfo.whatsappUrl || '#contact', isWhatsApp: true }];
+      source = 'kernel';
+    }
+
+    // Send open-ended questions to the server-side assistant.
+    if (!replyText) replyText = await callAssistantAPI(raw, assistantContext);
 
     // 2. Fallback to rich contextual engine if API key encounters restriction
     if (!replyText) {

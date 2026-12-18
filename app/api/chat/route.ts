@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 const windows = new Map<string, number[]>();
 const WINDOW_MS = 5 * 60_000;
-const MAX_REQUESTS = 5;
+const MAX_REQUESTS = 20;
 
 export async function POST(request: NextRequest) {
   const key = process.env.OPENROUTER_API_KEY;
@@ -15,7 +15,9 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null);
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, 1200) : '';
-  const context = typeof body?.context === 'string' ? body.context.slice(0, 18000) : '';
+  // Portfolio context includes project, service, experience, and education
+  // records. Keep enough of it for later sections to reach the model.
+  const context = typeof body?.context === 'string' ? body.context.slice(0, 48_000) : '';
   if (!message) return NextResponse.json({ error: 'A message is required.' }, { status: 400 });
 
   if (!key) return NextResponse.json({ error: 'Assistant service is not configured.' }, { status: 503 });
