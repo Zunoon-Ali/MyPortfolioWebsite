@@ -5,29 +5,9 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TICKER_ITEMS = [
-  'Laravel 11',
-  'React 19',
-  'Next.js 15',
-  'PHP 8.3',
-  'TypeScript',
-  'Python',
-  'PostgreSQL',
-  'MySQL',
-  'Redis',
-  'Docker',
-  'REST APIs',
-  'Tailwind CSS',
-  'Git / GitHub',
-  'ERP Architecture',
-  'Stripe Webhooks',
-  'Microservices',
-];
-
 export const TechStack: React.FC = () => {
   const { techStack: TECH_STACK } = usePortfolioContent();
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const tickerTrackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,40 +15,7 @@ export const TechStack: React.FC = () => {
 
     const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
-      // 1. GSAP Continuous List Marquee Animation
-      if (tickerTrackRef.current) {
-        const tickerTween = gsap.to(tickerTrackRef.current, {
-          xPercent: -50,
-          repeat: -1,
-          duration: 46,
-          ease: 'none',
-        });
-
-        const track = tickerTrackRef.current;
-        const setSpeed = gsap.quickTo(tickerTween, 'timeScale', { duration: 0.35, ease: 'power2.out' });
-        const onEnter = () => setSpeed(0.18);
-        const onLeave = () => setSpeed(1);
-        track.addEventListener('mouseenter', onEnter);
-        track.addEventListener('mouseleave', onLeave);
-        cleanups.push(() => {
-          track.removeEventListener('mouseenter', onEnter);
-          track.removeEventListener('mouseleave', onLeave);
-        });
-
-        ScrollTrigger.create({
-          trigger: track,
-          start: 'top bottom',
-          end: 'bottom top',
-          onUpdate: (self) => {
-            const vel = Math.abs(self.getVelocity());
-            setSpeed(1 + Math.min(vel / 900, 2.2));
-          },
-          onLeave: () => setSpeed(1),
-          onLeaveBack: () => setSpeed(1),
-        });
-      }
-
-      // 2. Section Heading GSAP Reveal
+      // Section Heading GSAP Reveal
       gsap.from('.gsap-stack-title', {
         y: 35,
         opacity: 0,
@@ -81,7 +28,7 @@ export const TechStack: React.FC = () => {
         },
       });
 
-      // 3. Tech Cards GSAP Scale & 3D Hover Tilt
+      // Tech Cards GSAP Scale & 3D Hover Tilt
       const cards = gsap.utils.toArray<HTMLElement>('.gsap-tech-card');
       cards.forEach((card, index) => {
         // Entrance on scroll up/down
@@ -141,28 +88,6 @@ export const TechStack: React.FC = () => {
 
   return (
     <section id="stack" ref={sectionRef} className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]">
-      {/* GSAP Powered Continuous List Marquee */}
-      <div className="ticker-section mb-3xl overflow-hidden cursor-pointer" aria-hidden="true">
-        <div ref={tickerTrackRef} className="ticker-wrapper flex will-change-transform py-2">
-          <div className="ticker-set flex items-center shrink-0 gap-md">
-            {TICKER_ITEMS.map((item, idx) => (
-              <React.Fragment key={`t1-${idx}`}>
-                <span className="ticker-item font-mono text-base font-bold tracking-wider text-white/90">{item}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--clr-accent-2)] shrink-0" />
-              </React.Fragment>
-            ))}
-          </div>
-          <div className="ticker-set flex items-center shrink-0 gap-md">
-            {TICKER_ITEMS.map((item, idx) => (
-              <React.Fragment key={`t2-${idx}`}>
-                <span className="ticker-item font-mono text-base font-bold tracking-wider text-white/90">{item}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--clr-accent-2)] shrink-0" />
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <div className="container">
         {/* Section Heading with GSAP animation */}
         <div className="section-header-inline gsap-stack-title mb-xl">

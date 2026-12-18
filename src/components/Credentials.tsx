@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FiDownload, FiArrowUpRight, FiFileText, FiX } from 'react-icons/fi';
+import { FiDownload, FiArrowLeft, FiArrowRight, FiArrowUpRight, FiFileText, FiX } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import type { CredentialRecord } from '../types/portfolio';
 
@@ -9,15 +9,14 @@ const isPdf = (path: string) => /\.pdf(?:$|[?#])/i.test(path);
 
 export function Credentials() {
   const { credentials = [] } = usePortfolioContent();
-  const [category, setCategory] = useState('All documents');
   const [preview, setPreview] = useState<CredentialRecord | null>(null);
   const [showBack, setShowBack] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const categories = useMemo(() => ['All documents', ...new Set(credentials.filter((item) => item.status !== 'draft').map((item) => item.category))], [credentials]);
+  const railRef = useRef<HTMLDivElement>(null);
   const visibleItems = useMemo(() => credentials
     .filter((item) => item.status !== 'draft')
-    .filter((item) => category === 'All documents' || item.category === category)
-    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)), [credentials, category]);
+    .filter((item) => item.category.toLowerCase() === 'certificates')
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)), [credentials]);
 
   useEffect(() => {
     if (preview && !dialogRef.current?.open) dialogRef.current?.showModal();
@@ -33,17 +32,13 @@ export function Credentials() {
       <div className="container">
         <div className="credentials-heading">
           <div>
-            <p className="label">Verified milestones &amp; records</p>
-            <h2 className="heading-lg">Credentials &amp; Documents</h2>
+            <p className="label">Selected milestones</p>
+            <h2 className="heading-lg">Certificates</h2>
           </div>
-          <p className="body-md">A considered archive of certificates, academic records, and professional documents.</p>
+          <div className="credentials-heading-tools"><p className="body-md">A small selection of learning and competition certificates.</p><div className="credential-slider-controls"><button type="button" aria-label="Previous certificates" onClick={() => railRef.current?.scrollBy({ left: -railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowLeft /></button><button type="button" aria-label="Next certificates" onClick={() => railRef.current?.scrollBy({ left: railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowRight /></button></div></div>
         </div>
 
-        <div className="credential-filters" role="group" aria-label="Filter documents by category">
-          {categories.map((item) => <button type="button" key={item} className={`credential-filter ${category === item ? 'active' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}
-        </div>
-
-        <div className="credential-grid">
+        <div className="credential-grid" ref={railRef} tabIndex={0} aria-label="Certificate slider">
           {visibleItems.map((item) => {
             const imagePath = item.previewImage || (!isPdf(item.file) ? item.file : '');
             return <article className="credential-card" key={item.id}>
@@ -64,6 +59,7 @@ export function Credentials() {
             </article>;
           })}
         </div>
+        <p className="credential-rail-hint">Scroll or swipe to explore all certificates</p>
 
         <dialog ref={dialogRef} className="credential-dialog" onClose={() => setPreview(null)} onClick={(event) => { if (event.target === dialogRef.current) setPreview(null); }}>
           {preview && <>

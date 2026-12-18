@@ -4,12 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePortfolioStore } from '../store/portfolioStore';
 import type { WhatICanBuildCategory } from '../types/portfolio';
 import { usePortfolioContent } from './PortfolioContentProvider';
+import { FiSearch } from 'react-icons/fi';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'service-grid' }) => {
   const { whatICanBuild: WHAT_I_CAN_BUILD } = usePortfolioContent();
   const [activeTab, setActiveTab] = useState<string>(() => WHAT_I_CAN_BUILD[0]?.id ?? '');
+  const [serviceSearch, setServiceSearch] = useState('');
   const { quickInquireService } = usePortfolioStore();
   const sectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -83,17 +85,13 @@ export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'ser
         </div>
 
         {/* Category Tabs */}
-        <div className="service-category-tabs flex flex-wrap gap-xs mb-xl" role="group" aria-label="Filter service categories">
-          {WHAT_I_CAN_BUILD.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setActiveTab(category.id)}
-              className={`chip ${category.id === activeTab ? 'active' : ''}`}
-            >
-              <span>{category.icon}</span>
-              <span>{category.title}</span>
-            </button>
-          ))}
+        <div className="service-picker-row">
+          <label className="service-category-select-wrap" htmlFor="service-category-select">Choose a service area
+            <select id="service-category-select" className="service-category-select" value={activeTab} onChange={(event) => setActiveTab(event.target.value)}>
+              {WHAT_I_CAN_BUILD.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
+            </select>
+          </label>
+          <label className="service-search-wrap" htmlFor="service-search"><FiSearch aria-hidden="true" /><input id="service-search" type="search" value={serviceSearch} onChange={(event) => setServiceSearch(event.target.value)} placeholder="Search services" /></label>
         </div>
 
         {/* Active Category Display */}
@@ -121,7 +119,7 @@ export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'ser
 
           {/* Service Cards Grid with GSAP scale effect */}
           <div className="grid-3 gsap-service-grid">
-            {activeCategory.services.map((service, idx) => (
+            {activeCategory.services.filter((service) => service.label.toLowerCase().includes(serviceSearch.trim().toLowerCase()) || service.description.toLowerCase().includes(serviceSearch.trim().toLowerCase())).map((service, idx) => (
               <div
                 key={service.label}
                 className="card card-inner gsap-service-card flex flex-col justify-between bg-[var(--clr-bg-card)]"
@@ -147,6 +145,7 @@ export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'ser
                 </div>
               </div>
             ))}
+            {activeCategory.services.every((service) => !service.label.toLowerCase().includes(serviceSearch.trim().toLowerCase()) && !service.description.toLowerCase().includes(serviceSearch.trim().toLowerCase())) && <p className="service-search-empty">No matching services. Try another search.</p>}
           </div>
         </div>
       </div>

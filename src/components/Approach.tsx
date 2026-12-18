@@ -112,8 +112,8 @@ export const Approach: React.FC<{ template?: string }> = ({ template = 'approach
                     </h3>
                     {isActive && (
                       <span
-                        className="mono text-xs px-2 py-0.5 rounded-full font-semibold"
-                        style={{ background: color, color: '#fff' }}
+                        className="mono text-xs px-2 py-0.5 rounded-full font-semibold current-stage-badge"
+                        style={{ '--stage-color': color } as React.CSSProperties}
                       >
                         CURRENT STAGE
                       </span>

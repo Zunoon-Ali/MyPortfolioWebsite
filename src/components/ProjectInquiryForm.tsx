@@ -16,10 +16,18 @@ export const ProjectInquiryForm: React.FC = () => {
   const [activeGroupTab, setActiveGroupTab] = useState<string>(
     INQUIRY_SERVICE_GROUPS[0].groupId
   );
+  const [serviceSearch, setServiceSearch] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<boolean>(false);
 
   const inquiryMutation = useInquiryMutation();
+  const matchingGroups = (serviceSearch.trim()
+    ? INQUIRY_SERVICE_GROUPS
+    : INQUIRY_SERVICE_GROUPS.filter((group) => group.groupId === activeGroupTab)
+  ).map((group) => ({
+    ...group,
+    chips: group.chips.filter((chip) => !serviceSearch.trim() || `${chip.label} ${group.groupLabel}`.toLowerCase().includes(serviceSearch.trim().toLowerCase())),
+  })).filter((group) => group.chips.length > 0);
 
   const handleNatureSelect = (val: ProjectNature) => {
     setInquiryField('projectNature', val);
@@ -62,25 +70,19 @@ export const ProjectInquiryForm: React.FC = () => {
         <h3 className="form-section-title">01 // What type of project is this?</h3>
         <p className="body-sm">Select any services or technologies that fit your scope:</p>
 
-        {/* Group Filter Tabs */}
-        <div className="inquiry-group-tabs flex flex-wrap gap-xs mb-xs" role="group" aria-label="Choose a project service group">
-          {INQUIRY_SERVICE_GROUPS.map((group) => (
-            <button
-              key={group.groupId}
-              type="button"
-              onClick={() => setActiveGroupTab(group.groupId)}
-              className={`chip text-xs ${activeGroupTab === group.groupId ? 'active' : ''}`}
-            >
-              {group.groupLabel}
-            </button>
-          ))}
+        <div className="inquiry-service-controls">
+          <label className="inquiry-group-select-wrap" htmlFor="inquiry-service-group">Service area
+            <select id="inquiry-service-group" className="inquiry-group-select" value={activeGroupTab} onChange={(event) => setActiveGroupTab(event.target.value)}>
+              {INQUIRY_SERVICE_GROUPS.map((group) => <option key={group.groupId} value={group.groupId}>{group.groupLabel}</option>)}
+            </select>
+          </label>
+          <label className="inquiry-search-wrap" htmlFor="inquiry-service-search"><span aria-hidden="true">⌕</span><input id="inquiry-service-search" type="search" value={serviceSearch} onChange={(event) => setServiceSearch(event.target.value)} placeholder="Search services across all areas" /></label>
         </div>
 
-        {/* Chips for Active Group */}
-        {INQUIRY_SERVICE_GROUPS.map((group) => {
-          if (group.groupId !== activeGroupTab) return null;
-          return (
-            <div key={group.groupId} className="inquiry-chips-grid">
+        {matchingGroups.length ? matchingGroups.map((group) => (
+            <div key={group.groupId} className="inquiry-results-group">
+              {serviceSearch.trim() && <p className="inquiry-results-label">{group.groupLabel}</p>}
+              <div className="inquiry-chips-grid">
               {group.chips.map((chip) => {
                 const isSelected = inquiry.selectedServices.includes(chip.label);
                 return (
@@ -90,14 +92,14 @@ export const ProjectInquiryForm: React.FC = () => {
                     onClick={() => toggleService(chip.label)}
                     className={`inquiry-chip ${isSelected ? 'selected' : ''}`}
                   >
-                    <span className="chip-check">✓</span>
+                    <span className="chip-check" aria-hidden="true">{isSelected ? '✓' : '+'}</span>
                     <span>{chip.label}</span>
                   </button>
                 );
               })}
             </div>
-          );
-        })}
+            </div>
+          )) : <p className="service-search-empty">No matching services. Try another search.</p>}
 
         {/* Selected Services Summary */}
         {inquiry.selectedServices.length > 0 && (
