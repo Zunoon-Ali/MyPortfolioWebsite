@@ -81,7 +81,8 @@ export const ProjectInquiryForm: React.FC = () => {
 
         {matchingGroups.length ? matchingGroups.map((group) => (
             <div key={group.groupId} className="inquiry-results-group">
-              {serviceSearch.trim() && <p className="inquiry-results-label">{group.groupLabel}</p>}
+              <details className="inquiry-service-dropdown">
+              <summary><span>{serviceSearch.trim() ? group.groupLabel : 'Choose services'}</span><small>{group.chips.filter((chip) => inquiry.selectedServices.includes(chip.label)).length} selected</small><i aria-hidden="true" /></summary>
               <div className="inquiry-chips-grid">
               {group.chips.map((chip) => {
                 const isSelected = inquiry.selectedServices.includes(chip.label);
@@ -92,12 +93,13 @@ export const ProjectInquiryForm: React.FC = () => {
                     onClick={() => toggleService(chip.label)}
                     className={`inquiry-chip ${isSelected ? 'selected' : ''}`}
                   >
-                    <span className="chip-check" aria-hidden="true">{isSelected ? '✓' : '+'}</span>
+                    <span className="chip-check" aria-hidden="true">{isSelected ? '✓' : ''}</span>
                     <span>{chip.label}</span>
                   </button>
                 );
               })}
             </div>
+            </details>
             </div>
           )) : <p className="service-search-empty">No matching services. Try another search.</p>}
 
@@ -111,13 +113,9 @@ export const ProjectInquiryForm: React.FC = () => {
               {inquiry.selectedServices.map((service) => (
                 <span key={service} className="selected-tag">
                   <span>{service}</span>
-                  <span
-                    onClick={() => removeService(service)}
-                    className="selected-tag-remove"
-                    title="Remove"
-                  >
-                    ✕
-                  </span>
+                  <button type="button" onClick={() => removeService(service)} className="selected-tag-remove" title={`Remove ${service}`} aria-label={`Remove ${service}`}>
+                    ×
+                  </button>
                 </span>
               ))}
             </div>
@@ -128,23 +126,11 @@ export const ProjectInquiryForm: React.FC = () => {
       {/* Step 2: Project Nature */}
       <div className="form-section">
         <h3 className="form-section-title">02 // Project Nature</h3>
-        <div className="nature-grid">
-          {PROJECT_NATURE_OPTIONS.map((opt) => {
-            const isSelected = inquiry.projectNature === opt.value;
-            return (
-              <div
-                key={opt.value}
-                onClick={() => handleNatureSelect(opt.value)}
-                className={`nature-option ${isSelected ? 'selected' : ''}`}
-                role="button"
-                tabIndex={0}
-              >
-                <span className="nature-icon">{opt.icon}</span>
-                <span className="nature-label">{opt.label}</span>
-              </div>
-            );
-          })}
-        </div>
+        <label className="project-nature-select-wrap" htmlFor="project-nature-select">Project type
+          <select id="project-nature-select" className="project-nature-select" value={inquiry.projectNature} onChange={(event) => handleNatureSelect(event.target.value as ProjectNature)}>
+            {PROJECT_NATURE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.icon} {option.label}</option>)}
+          </select>
+        </label>
 
         {(inquiry.projectNature === 'existing' || inquiry.projectNature === 'redesign') && (
           <div className="field mt-sm">

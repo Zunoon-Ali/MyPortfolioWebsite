@@ -4,6 +4,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 
+const ProjectInterfacePreview: React.FC<{ title: string; image?: string; link: string; index: number }> = ({ title, image, link, index }) => (
+  <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" style={{ '--mini-preview-index': index } as React.CSSProperties}>
+    <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small>{image && <img src={image} alt="" loading="lazy" />}</span>
+    <span className="mini-ui-window">
+      <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
+      <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+    </span>
+    <iframe className="mini-ui-liveframe" src={link} title={`${title} live interface preview`} loading="lazy" tabIndex={-1} sandbox="allow-scripts allow-same-origin allow-forms" />
+    <span className="mini-ui-caption">INTERFACE OVERVIEW</span>
+  </span>
+);
+
 gsap.registerPlugin(ScrollTrigger);
 
 export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'workshop-list' }) => {
@@ -52,7 +64,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
-              {item.image && <span className="mini-project-preview"><img src={item.image} alt={`${item.title} project artwork`} loading="lazy"/><span>PROJECT ARTWORK</span></span>}
+              <ProjectInterfacePreview title={item.title} image={item.image} link={item.link} index={index} />
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>

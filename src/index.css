@@ -4698,3 +4698,60 @@ a {
   .portfolio-root .credential-slider-controls { align-self:flex-end; }
   .admin-page .admin-panel-actions { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Compact, searchable inquiry menus and centered document previews. */
+.portfolio-root .inquiry-service-dropdown { position:relative; width:100%; max-width:100%; }
+.portfolio-root .inquiry-service-dropdown > summary { display:flex; min-height:48px; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--clr-border-2); border-radius:12px; color:var(--clr-txt-primary); background:color-mix(in srgb,var(--clr-bg-card) 94%,var(--clr-bg)); cursor:pointer; list-style:none; }
+.portfolio-root .inquiry-service-dropdown > summary::-webkit-details-marker { display:none; }
+.portfolio-root .inquiry-service-dropdown > summary > span { flex:1; min-width:0; }
+.portfolio-root .inquiry-service-dropdown > summary > small { color:var(--clr-txt-muted); font:10px/1.4 var(--font-mono); white-space:nowrap; }
+.portfolio-root .inquiry-service-dropdown > summary > i { width:8px; height:8px; flex:0 0 8px; border-right:1.5px solid var(--clr-accent-2); border-bottom:1.5px solid var(--clr-accent-2); transform:rotate(45deg) translateY(-2px); transition:transform .2s ease; }
+.portfolio-root .inquiry-service-dropdown[open] > summary { border-color:var(--clr-accent-2); border-radius:12px 12px 0 0; }
+.portfolio-root .inquiry-service-dropdown[open] > summary > i { transform:rotate(225deg) translate(-2px,-2px); }
+.portfolio-root .inquiry-service-dropdown .inquiry-chips-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; max-height:250px; overflow:auto; padding:12px; border:1px solid var(--clr-accent-2); border-top:0; border-radius:0 0 12px 12px; background:var(--clr-bg-card); }
+.portfolio-root .inquiry-service-dropdown .inquiry-chip { justify-content:flex-start; min-width:0; width:100%; min-height:42px; padding:8px 10px; border-radius:9px; white-space:normal; }
+.portfolio-root .project-nature-select-wrap { display:grid; max-width:100%; gap:7px; color:var(--clr-txt-secondary); font-size:11px; }
+.portfolio-root .project-nature-select { width:100%; min-width:0; min-height:46px; padding:0 40px 0 14px; border:1px solid var(--clr-border-2); border-radius:12px; outline:0; color:var(--clr-txt-primary); background-color:color-mix(in srgb,var(--clr-bg-card) 94%,var(--clr-bg)); font:500 14px/1.4 var(--font-sans); }
+.portfolio-root .project-nature-select option { color:var(--clr-txt-primary); background:var(--clr-bg-card); }
+.portfolio-root .project-nature-select:focus { border-color:var(--clr-accent-2); box-shadow:0 0 0 3px color-mix(in srgb,var(--clr-accent-2) 18%,transparent); }
+.portfolio-root .selected-summary { display:flex; flex-wrap:wrap; gap:7px; }
+.portfolio-root .selected-tag { display:inline-flex; max-width:100%; align-items:center; gap:8px; }
+.portfolio-root .selected-tag-remove { display:grid; width:22px; height:22px; flex:0 0 22px; place-items:center; border:0; border-radius:50%; color:inherit; background:color-mix(in srgb,var(--clr-txt-primary) 12%,transparent); cursor:pointer; }
+.portfolio-root .credential-dialog[open] { position:fixed; inset:0; margin:auto; }
+.portfolio-root .credential-dialog-head { position:relative; justify-content:center; text-align:center; }
+.portfolio-root .credential-dialog-head > button { position:absolute; top:50%; right:14px; transform:translateY(-50%); }
+.portfolio-root .credential-viewer { display:flex; align-items:center; justify-content:center; }
+.portfolio-root .credential-viewer iframe { width:min(100%,1000px); min-height:0; height:100%; margin-inline:auto; }
+.portfolio-root .credential-viewer img { margin-inline:auto; }
+.portfolio-root .mini-project-ui-preview { display:flex; min-height:0; flex-direction:column; justify-content:flex-start; aspect-ratio:16/9; padding:12px 14px 14px; border:1px solid color-mix(in srgb,var(--clr-accent-2) 35%,var(--clr-border-2)); background:radial-gradient(ellipse at 86% 5%,color-mix(in srgb,var(--clr-accent-2) 24%,transparent),transparent 44%),linear-gradient(135deg,#132337,#20364d 68%,#38251f); }
+.portfolio-root .mini-ui-browser-bar { display:flex; height:25px; flex:0 0 25px; align-items:center; gap:5px; padding:0 7px; border:1px solid rgba(255,255,255,.14); border-radius:6px 6px 0 0; color:rgba(241,237,229,.67); background:rgba(7,14,22,.6); }
+.portfolio-root .mini-ui-browser-bar > i { width:5px; height:5px; border-radius:50%; background:#d88948; }
+.portfolio-root .mini-ui-browser-bar > i:nth-child(2) { background:#9ccde0; }
+.portfolio-root .mini-ui-browser-bar > i:nth-child(3) { background:#7fc4a1; }
+.portfolio-root .mini-ui-browser-bar > small { margin-left:7px; font:8px/1 var(--font-mono); letter-spacing:.1em; }
+.portfolio-root .mini-ui-browser-bar > img { width:20px; height:16px; margin-left:auto; border-radius:3px; object-fit:cover; }
+.portfolio-root .mini-ui-window { display:grid; min-height:0; flex:1; grid-template-columns:24px minmax(0,1fr); overflow:hidden; border:1px solid rgba(255,255,255,.12); border-top:0; border-radius:0 0 7px 7px; background:rgba(241,237,229,.96); }
+.portfolio-root .mini-ui-sidebar { display:flex; flex-direction:column; gap:10px; padding:11px 7px; background:#1c3048; }
+.portfolio-root .mini-ui-sidebar i { height:4px; border-radius:4px; background:rgba(241,237,229,.27); }
+.portfolio-root .mini-ui-sidebar i:first-child { background:#d88948; }
+.portfolio-root .mini-ui-main { display:flex; min-width:0; flex-direction:column; gap:5px; padding:10px; color:#26354a; }
+.portfolio-root .mini-ui-greeting { color:#7b8795; font:7px/1.3 var(--font-mono); letter-spacing:.06em; }
+.portfolio-root .mini-ui-main > strong { overflow:hidden; color:#20364d; font-size:clamp(10px,1.4vw,17px); line-height:1.2; text-overflow:ellipsis; white-space:nowrap; }
+.portfolio-root .mini-ui-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.portfolio-root .mini-ui-metrics i { height:19px; border:1px solid #dce2e8; border-radius:4px; background:linear-gradient(180deg,#fff,#f4f6f8); }
+.portfolio-root .mini-ui-chart { display:flex; height:34px; align-items:end; gap:4px; padding:4px 8px; border:1px solid #e0e5e9; border-radius:4px; background:linear-gradient(180deg,#fff,#f7f8f9); }
+.portfolio-root .mini-ui-chart i { flex:1; height:35%; border-radius:2px 2px 0 0; background:color-mix(in srgb,var(--clr-accent-2) 74%,#9ccde0); }
+.portfolio-root .mini-ui-chart i:nth-child(2n) { height:69%; }
+.portfolio-root .mini-ui-chart i:nth-child(3n) { height:49%; }
+.portfolio-root .mini-ui-chart i:nth-child(5n) { height:88%; }
+.portfolio-root .mini-ui-caption { position:absolute; right:22px; bottom:22px; padding:4px 7px; border:1px solid rgba(255,255,255,.2); border-radius:999px; color:#f1ede5; background:rgba(9,16,24,.75); font:7px/1.3 var(--font-mono); letter-spacing:.1em; }
+.portfolio-root .mini-project-ui-preview > .mini-ui-browser-bar,.portfolio-root .mini-project-ui-preview > .mini-ui-window { position:relative; inset:auto; padding:initial; border-radius:initial; background-clip:border-box; font:initial; letter-spacing:normal; }
+.portfolio-root .mini-project-ui-preview > .mini-ui-browser-bar { height:25px; padding:0 7px; border-radius:6px 6px 0 0; background:rgba(7,14,22,.6); }
+.portfolio-root .mini-project-ui-preview > .mini-ui-window { flex:1; padding:0; border-radius:0 0 7px 7px; background:rgba(241,237,229,.96); }
+.portfolio-root .mini-project-ui-preview > .mini-ui-caption { position:absolute; inset:auto 22px 22px auto; padding:4px 7px; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(9,16,24,.75); font:7px/1.3 var(--font-mono); letter-spacing:.1em; }
+.portfolio-root .mini-project-ui-preview > .mini-ui-liveframe { position:absolute; z-index:2; top:12px; left:14px; display:block; width:250%; height:250%; border:0; background:transparent; opacity:.97; pointer-events:none; transform:scale(.4); transform-origin:top left; }
+.portfolio-root .mini-project-ui-preview > .mini-ui-caption { z-index:3; }
+@media(max-width:700px) {
+  .portfolio-root .inquiry-service-dropdown .inquiry-chips-grid { grid-template-columns:minmax(0,1fr); max-height:220px; }
+  .portfolio-root .credential-viewer iframe { min-height:0; }
+}
