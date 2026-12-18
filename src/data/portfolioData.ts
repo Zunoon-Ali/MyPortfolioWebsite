@@ -12,6 +12,7 @@ import type {
   WorkExperience,
   EducationRecord,
   FAQRecord,
+  CredentialRecord,
 } from '../types/portfolio';
 
 export const PERSONAL_INFO: PersonalInfo = {
@@ -92,8 +93,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     solutionDelivered:
       'Built an e-commerce platform with product management, order processing, and administrative features.',
     architectureHighlight:
-      'Laravel and PHP services expose REST APIs to a React.js storefront and admin interface.',
-    role: 'Full-Stack Developer',
+      'Contributed to API implementation, system and database design, frontend work, and production deployment as part of Apex Tech World.',
+    role: 'Software Developer · Apex Tech World',
     keyFeatures: [
       'Multi-tenant store structure',
       'Product management',
@@ -105,8 +106,40 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     badge: 'Web Platform',
   },
   {
-    id: 'inventory-management-system',
+    id: 'vending-savvy',
     number: '04',
+    title: 'Vending Savvy',
+    subtitle: 'Product engineering across the full stack',
+    category: 'Business Platform',
+    techStack: ['API Development', 'System Design', 'Database Design', 'Frontend', 'Deployment'],
+    clientProblem: 'A product platform requiring coordinated backend services, data design, and a dependable user interface.',
+    solutionDelivered: 'Contributed to the platform across API development, system and database design, frontend implementation, and deployment.',
+    architectureHighlight: 'Cross-functional full-stack contribution delivered with Apex Tech World, from API and data architecture through production deployment.',
+    role: 'Software Developer · Apex Tech World',
+    keyFeatures: ['API implementation', 'System design', 'Database design', 'Frontend development', 'Production deployment'],
+    liveUrl: null,
+    githubUrl: '',
+    badge: 'Business Platform',
+  },
+  {
+    id: 'printgraphi',
+    number: '05',
+    title: 'PrintGraphi',
+    subtitle: 'A product platform built across the stack',
+    category: 'Web Platform',
+    techStack: ['API Development', 'System Design', 'Database Design', 'Frontend', 'Deployment'],
+    clientProblem: 'A product platform requiring aligned application architecture, backend services, and frontend delivery.',
+    solutionDelivered: 'Contributed to API development, system and database design, frontend implementation, and deployment.',
+    architectureHighlight: 'Full-stack project contribution at Apex Tech World, spanning system design, data structure, APIs, interface work, and production release.',
+    role: 'Software Developer · Apex Tech World',
+    keyFeatures: ['API implementation', 'System design', 'Database design', 'Frontend development', 'Production deployment'],
+    liveUrl: null,
+    githubUrl: '',
+    badge: 'Web Platform',
+  },
+  {
+    id: 'inventory-management-system',
+    number: '06',
     title: 'Inventory Management System',
     subtitle: 'A client-focused stock management solution',
     category: 'Business System / Inventory',
@@ -130,7 +163,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   },
   {
     id: 'kpink-studio',
-    number: '05',
+    number: '07',
     title: 'KPink Studio',
     subtitle: 'A complete storefront for a growing beauty brand',
     category: 'E-commerce / Brand Platform',
@@ -144,6 +177,23 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     githubUrl: '',
     badge: 'E-commerce Platform',
   },
+];
+
+export const CREDENTIALS: CredentialRecord[] = [
+  { id: 'cv', title: 'Curriculum Vitae', category: 'Professional Documents', description: 'Current developer profile and experience.', file: '/documents/credentials/muhammad-zunoon-ali-cv.pdf', status: 'published', displayOrder: 1 },
+  { id: 'cover-letter', title: 'General Cover Letter', category: 'Professional Documents', description: 'General application cover letter.', file: '/documents/credentials/general-cover-letter.pdf', status: 'published', displayOrder: 2 },
+  { id: 'experience-certificate', title: 'Experience Certificate', category: 'Experience', issuer: 'Apex Tech World', description: 'Employment experience documentation.', file: '/documents/credentials/experience-certificate.pdf', status: 'published', displayOrder: 3 },
+  { id: 'hp-ai-certificate', title: 'AI Fundamentals Certificate', category: 'Certificates', issuer: 'HP', file: '/documents/credentials/hp-ai-basic-certificate.pdf', status: 'published', displayOrder: 4 },
+  { id: 'software-certificate', title: 'Certificate of Completion', category: 'Certificates', description: 'Professional learning certificate.', file: '/documents/credentials/software-certificate.pdf', status: 'published', displayOrder: 5 },
+  { id: 'git-and-grasp', title: 'Git and Grasp', category: 'Certificates', description: 'Certificate in Git and version control.', file: '/documents/credentials/git-and-grasp-certificate.pdf', status: 'published', displayOrder: 6 },
+  { id: 'database-design', title: 'Database Design Competition', category: 'Certificates', issuer: 'SZABIST · ZAB E-Fest 2025', date: 'May 2025', file: '/documents/credentials/database-design-competition.jpeg', status: 'published', displayOrder: 7 },
+  { id: 'debugging-competition', title: 'Debugging Competition', category: 'Certificates', issuer: 'SZABIST · ZAB E-Fest 2024', date: 'May 2024', file: '/documents/credentials/debugging-competition.jpeg', status: 'published', displayOrder: 8 },
+  { id: 'logic-design', title: 'Logic Design Competition', category: 'Certificates', issuer: 'SZABIST · ZAB E-Fest 2024', date: 'May 2024', file: '/documents/credentials/logic-design-competition.jpeg', status: 'published', displayOrder: 9 },
+  { id: 'speed-coding', title: 'Speed Coding Competition', category: 'Certificates', issuer: 'SZABIST · ZAB E-Fest 2024', date: 'May 2024', file: '/documents/credentials/speed-coding-competition.jpeg', status: 'published', displayOrder: 10 },
+  { id: 'matric-certificate', title: 'Secondary School Certificate', category: 'Academic Records', issuer: 'Board of Secondary Education, Karachi', date: '2021', file: '/documents/credentials/matric-certificate.jpeg', backFile: '/documents/credentials/matric-certificate-back.jpeg', status: 'published', displayOrder: 11 },
+  { id: 'matric-marksheet', title: 'Secondary School Marks Statement', category: 'Academic Records', issuer: 'Board of Secondary Education, Karachi', date: '2021', file: '/documents/credentials/matric-marksheet.jpeg', status: 'published', displayOrder: 12 },
+  { id: 'provisional-matric', title: 'Provisional Secondary School Certificate', category: 'Academic Records', issuer: 'The Citizens Foundation', date: '2021', file: '/documents/credentials/provisional-matric-certificate.jpeg', status: 'published', displayOrder: 13 },
+  { id: 'intermediate-marksheet', title: 'Intermediate Marks Statement', category: 'Academic Records', issuer: 'Board of Intermediate Education, Karachi', date: '2023', file: '/documents/credentials/intermediate-marksheet.pdf', previewImage: '/documents/credentials/intermediate-marksheet-front.jpeg', backFile: '/documents/credentials/intermediate-marksheet-back.jpeg', status: 'published', displayOrder: 14 },
 ];
 
 export const OTHER_PROJECTS: OtherProject[] = [
@@ -566,6 +616,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
   personalInfo: PERSONAL_INFO,
   featuredProjects: FEATURED_PROJECTS,
   otherProjects: OTHER_PROJECTS,
+  credentials: CREDENTIALS,
   capabilities: CAPABILITIES,
   techStack: TECH_STACK,
   developmentApproach: DEVELOPMENT_APPROACH,

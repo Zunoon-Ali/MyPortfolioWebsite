@@ -63,7 +63,7 @@ export const ProjectInquiryForm: React.FC = () => {
         <p className="body-sm">Select any services or technologies that fit your scope:</p>
 
         {/* Group Filter Tabs */}
-        <div className="flex flex-wrap gap-xs mb-xs">
+        <div className="inquiry-group-tabs flex flex-wrap gap-xs mb-xs" role="group" aria-label="Choose a project service group">
           {INQUIRY_SERVICE_GROUPS.map((group) => (
             <button
               key={group.groupId}

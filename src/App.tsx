@@ -12,7 +12,6 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { WhatICanBuild } from './components/WhatICanBuild';
 import { Capabilities } from './components/Capabilities';
 import { TechStack } from './components/TechStack';
-import { DiagonalMarquee } from './components/DiagonalMarquee';
 import { Approach } from './components/Approach';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
@@ -23,6 +22,7 @@ import { PortfolioContentProvider } from './components/PortfolioContentProvider'
 import { FAQ } from './components/FAQ';
 import { Testimonials } from './components/Testimonials';
 import { BackToTop } from './components/BackToTop';
+import { Credentials } from './components/Credentials';
 import { DEFAULT_SECTION_SETTINGS, type PortfolioSection } from './data/sectionRegistry';
 import { usePortfolioContent } from './components/PortfolioContentProvider';
 
@@ -31,7 +31,6 @@ gsap.registerPlugin(ScrollTrigger);
 const renderSection = (section: PortfolioSection) => {
   switch (section.id) {
     case 'hero': return <Hero loadingComplete />;
-    case 'marquee': return <DiagonalMarquee template={section.template} />;
     case 'philosophy': return <Intro />;
     case 'featuredProjects': return <ProjectsHorizontal template={section.template} />;
     case 'otherProjects': return <ProjectsSection template={section.template} />;
@@ -39,6 +38,7 @@ const renderSection = (section: PortfolioSection) => {
     case 'expertise': return <Capabilities template={section.template} />;
     case 'technology': return <TechStack />;
     case 'about': return <About template={section.template} />;
+    case 'credentials': return <Credentials />;
     case 'development': return <Approach template={section.template} />;
     case 'testimonials': return <Testimonials />;
     case 'faq': return <FAQ />;

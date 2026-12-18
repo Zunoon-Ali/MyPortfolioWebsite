@@ -12,6 +12,7 @@ const NAV_LINKS: { id: string; label: string; href?: string }[] = [
   { id: 'about', label: 'About' },
   { id: 'capabilities', label: 'Expertise' },
   { id: 'systems-showcase', label: 'Projects' },
+  { id: 'credentials', label: 'Credentials' },
   { id: 'blogs', label: 'Journal', href: '/blogs' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -28,6 +29,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
     const configured = navigation?.length
     ? navigation.map((item) => ({ id: item.href.replace(/^#/, ''), label: item.label, href: item.href.startsWith('/') ? item.href : undefined }))
     : NAV_LINKS;
+    if (!configured.some((link) => link.id === 'credentials')) configured.push({ id: 'credentials', label: 'Credentials' });
     const sectionFor = (id: string) => id === 'blogs' || id === '/blogs' ? 'journal' : id === 'top' ? 'hero' : id === 'about' ? 'about' : id === 'capabilities' ? 'expertise' : id === 'systems-showcase' ? 'featuredProjects' : id === 'contact' ? 'contact' : id;
     return configured.filter((link) => sections?.find((section) => section.id === sectionFor(link.id))?.visible !== false);
   }, [navigation, sections]);

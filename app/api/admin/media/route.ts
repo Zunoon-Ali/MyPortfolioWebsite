@@ -13,7 +13,7 @@ const hmac = (key: Buffer | string, value: string) => createHmac('sha256', key).
 
 function safeFileName(value: string) {
   const clean = value.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-90);
-  return clean || 'portfolio-image';
+  return clean || 'portfolio-asset';
 }
 
 export async function POST(request: Request) {
@@ -34,15 +34,17 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const file = form.get('file');
     const alt = String(form.get('alt') ?? '').trim().slice(0, 240);
-    if (!(file instanceof File)) return NextResponse.json({ error: 'Choose an image to upload.' }, { status: 400 });
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return NextResponse.json({ error: 'Use a JPEG, PNG, or WebP image.' }, { status: 415 });
-    if (file.size > 8 * 1024 * 1024) return NextResponse.json({ error: 'Images must be 8 MB or smaller.' }, { status: 413 });
+    if (!(file instanceof File)) return NextResponse.json({ error: 'Choose a file to upload.' }, { status: 400 });
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) return NextResponse.json({ error: 'Use a JPEG, PNG, WebP, or PDF file.' }, { status: 415 });
+    const maxSize = file.type === 'application/pdf' ? 20 * 1024 * 1024 : 8 * 1024 * 1024;
+    if (file.size > maxSize) return NextResponse.json({ error: file.type === 'application/pdf' ? 'PDF files must be 20 MB or smaller.' : 'Images must be 8 MB or smaller.' }, { status: 413 });
     const bytes = Buffer.from(await file.arrayBuffer());
     const signature = bytes.subarray(0, 12);
-    const validSignature = file.type === 'image/png' ? signature.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+    const validSignature = file.type === 'application/pdf' ? signature.subarray(0, 5).toString() === '%PDF-'
+      : file.type === 'image/png' ? signature.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
       : file.type === 'image/jpeg' ? signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff
         : signature.subarray(0, 4).toString() === 'RIFF' && signature.subarray(8, 12).toString() === 'WEBP';
-    if (!validSignature) return NextResponse.json({ error: 'That file does not match its declared image type.' }, { status: 415 });
+    if (!validSignature) return NextResponse.json({ error: 'That file does not match its declared file type.' }, { status: 415 });
 
     const endpoint = new URL(endpointValue);
     const key = `${Date.now()}-${randomUUID().slice(0, 8)}-${safeFileName(file.name)}`;
@@ -80,6 +82,6 @@ export async function POST(request: Request) {
     await db.insert(siteContent).values({ key: 'mediaAssets', value: [asset, ...assets] }).onConflictDoUpdate({ target: siteContent.key, set: { value: [asset, ...assets], updatedAt: now } });
     return NextResponse.json({ asset }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Could not upload image. Confirm the storage endpoint and database connection.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not upload the file. Confirm the storage endpoint and database connection.' }, { status: 500 });
   }
 }

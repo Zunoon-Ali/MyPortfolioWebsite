@@ -86,6 +86,20 @@ export interface OtherProject {
   image?: string;
 }
 
+export interface CredentialRecord {
+  id: string;
+  title: string;
+  category: string;
+  issuer?: string;
+  date?: string;
+  description?: string;
+  file: string;
+  backFile?: string;
+  previewImage?: string;
+  status?: 'published' | 'draft';
+  displayOrder?: number;
+}
+
 export interface Capability {
   id: string;
   number: string;
@@ -149,6 +163,7 @@ export interface PortfolioData {
   personalInfo: PersonalInfo;
   featuredProjects: FeaturedProject[];
   otherProjects: OtherProject[];
+  credentials: CredentialRecord[];
   capabilities: Capability[];
   techStack: TechStackItem[];
   developmentApproach: DevelopmentApproach[];

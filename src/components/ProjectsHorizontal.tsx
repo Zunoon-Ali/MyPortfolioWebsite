@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePortfolioStore } from '../store/portfolioStore';
@@ -17,6 +17,8 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
   const progressTextRef = useRef<HTMLSpanElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
+  const [showAll, setShowAll] = useState(false);
+  const visibleProjects = useMemo(() => showAll ? FEATURED_PROJECTS : FEATURED_PROJECTS.slice(0, 4), [FEATURED_PROJECTS, showAll]);
 
   useEffect(() => {
     if (!trackRef.current || !sectionRef.current) return;
@@ -100,7 +102,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             scrollTriggerRef.current = self;
-            const nextIndex = Math.min(Math.round(self.progress * (FEATURED_PROJECTS.length - 1)), FEATURED_PROJECTS.length - 1);
+            const nextIndex = Math.min(Math.round(self.progress * (visibleProjects.length - 1)), visibleProjects.length - 1);
             if (nextIndex !== lastCardIndex) {
               lastCardIndex = nextIndex;
               setActiveCardIndex(nextIndex);
@@ -126,7 +128,12 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
       media.revert();
       scrollTriggerRef.current = null;
     };
-  }, [FEATURED_PROJECTS, template]);
+  }, [visibleProjects, template]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(frame);
+  }, [showAll]);
 
   // Quick arrow navigation
   const navigateCard = (direction: 'next' | 'prev') => {
@@ -137,8 +144,8 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
       track.parentElement?.scrollBy({ left: direction === 'next' ? 420 : -420, behavior: 'smooth' });
       return;
     }
-    const nextIndex = Math.max(0, Math.min(FEATURED_PROJECTS.length - 1, activeCardIndex + (direction === 'next' ? 1 : -1)));
-    const progress = nextIndex / Math.max(1, FEATURED_PROJECTS.length - 1);
+    const nextIndex = Math.max(0, Math.min(visibleProjects.length - 1, activeCardIndex + (direction === 'next' ? 1 : -1)));
+    const progress = nextIndex / Math.max(1, visibleProjects.length - 1);
     window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * progress, behavior: 'smooth' });
   };
 
@@ -159,7 +166,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
             </div>
             <h2 className="heading-lg">Featured Systems &amp; Products</h2>
             <p className="body-md max-w-xl mt-xs">
-              Four selected builds, from business platforms to 3D visualization. Scroll to move through the work.
+              Selected builds across business platforms, commerce, and product engineering. Scroll to explore.
             </p>
           </div>
 
@@ -184,7 +191,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
 
             <div className="showcase-progress-wrap hidden lg:flex items-center gap-md">
               <div className="mono text-xs text-[var(--clr-accent-2)]">
-                SYSTEM 0{activeCardIndex + 1} / 0{FEATURED_PROJECTS.length} (<span ref={progressTextRef}>0%</span>)
+                SYSTEM 0{Math.min(activeCardIndex + 1, visibleProjects.length)} / 0{visibleProjects.length} (<span ref={progressTextRef}>0%</span>)
               </div>
               <div className="showcase-progress-bar-track">
                 <div ref={progressBarRef} className="showcase-progress-bar-fill" />
@@ -200,7 +207,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
           ref={trackRef}
           className="showcase-track flex flex-col lg:flex-row gap-xl will-change-transform"
         >
-          {FEATURED_PROJECTS.map((project: FeaturedProject, idx: number) => (
+          {visibleProjects.map((project: FeaturedProject, idx: number) => (
             <article
               key={project.id}
               role="button"
@@ -212,7 +219,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
               }`}
               onClick={() => openProject(project)}
             >
-              {project.coverImage && <img className="showcase-cover-image" src={project.coverImage} alt={`${project.title} project preview`} loading="lazy" />}
+              {project.coverImage ? <img className="showcase-cover-image" src={project.coverImage} alt={`${project.title} project preview`} loading="lazy" /> : <div className="project-visual-preview" data-project={project.id} aria-hidden="true"><div className="project-visual-top"><span /><span /><span /><small>PROJECT PREVIEW</small></div><div className="project-visual-layout"><div className="project-visual-sidebar"><i /><i /><i /><i /></div><div className="project-visual-content"><span className="project-visual-eyebrow">{project.category}</span><strong>{project.title}</strong><div className="project-visual-stats"><i /><i /><i /></div><div className="project-visual-chart"><i /><i /><i /><i /><i /><i /><i /></div><div className="project-visual-lines"><i /><i /><i /></div></div></div></div>}
               <div>
                 {/* Card Header: Number & Category Badge */}
                 <div className="flex items-center justify-between mb-md">
@@ -266,6 +273,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
           ))}
         </div>
       </div>
+      {FEATURED_PROJECTS.length > 4 && <div className="showcase-more-row"><span className="showcase-more-count">{showAll ? `Showing all ${FEATURED_PROJECTS.length} projects` : `${FEATURED_PROJECTS.length - 4} more projects available`}</span><button type="button" className="showcase-more-button" onClick={() => { setShowAll((value) => !value); setActiveCardIndex(0); }}>{showAll ? 'Show fewer projects' : 'Show more projects'} <FiArrowRight /></button></div>}
     </section>
   );
 };

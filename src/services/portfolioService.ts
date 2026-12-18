@@ -10,7 +10,9 @@ const visible = (item: Entry) => item.status !== 'draft' && item.published !== f
 
 function normalizeProjects(value: unknown): FeaturedProject[] {
   if (!Array.isArray(value)) return PORTFOLIO_DATA.featuredProjects;
-  return value.filter(isEntry).filter((item) => visible(item) && item.featured !== false).map((item, index) => {
+  const rawEntries = value.filter(isEntry);
+  const explicitlyConfiguredIds = new Set(rawEntries.map((item) => asString(item.id)).filter(Boolean));
+  const normalized = rawEntries.filter((item) => visible(item) && item.featured !== false).map((item, index) => {
     const id = asString(item.id, `project-${index + 1}`);
     const base = PORTFOLIO_DATA.featuredProjects.find((project) => project.id === id);
     const description = asString(item.description, asString(item.clientProblem, base?.clientProblem ?? ''));
@@ -36,7 +38,14 @@ function normalizeProjects(value: unknown): FeaturedProject[] {
       displayOrder: typeof item.displayOrder === 'number' ? item.displayOrder : index,
       status: item.status === 'draft' ? ('draft' as const) : ('published' as const),
     };
-  }).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  });
+  // Keep the newly added Apex Tech World case studies and KPink visible on
+  // sites whose CMS was seeded before these entries existed. A saved draft or
+  // featured=false entry still intentionally suppresses the matching default.
+  const additions = PORTFOLIO_DATA.featuredProjects.filter((project) =>
+    ['vending-savvy', 'printgraphi', 'kpink-studio'].includes(project.id) && !explicitlyConfiguredIds.has(project.id),
+  );
+  return [...normalized, ...additions].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 }
 
 function normalizeList<T>(value: unknown, fallback: T[]): T[] {
@@ -115,6 +124,7 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
     },
     featuredProjects: normalizeProjects(content.projects ?? content.featuredProjects),
     otherProjects: normalizeList(content.otherProjects, base.otherProjects),
+    credentials: normalizeList(content.credentials, base.credentials),
     capabilities: normalizeList(content.capabilities, base.capabilities),
     techStack: normalizeList(content.techStack, base.techStack),
     developmentApproach: normalizeList(content.developmentApproach, base.developmentApproach),

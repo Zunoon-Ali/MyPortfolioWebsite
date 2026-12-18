@@ -83,7 +83,7 @@ export const WhatICanBuild: React.FC<{ template?: string }> = ({ template = 'ser
         </div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap gap-xs mb-xl">
+        <div className="service-category-tabs flex flex-wrap gap-xs mb-xl" role="group" aria-label="Filter service categories">
           {WHAT_I_CAN_BUILD.map((category) => (
             <button
               key={category.id}
