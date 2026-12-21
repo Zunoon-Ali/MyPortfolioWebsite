@@ -4795,11 +4795,16 @@ a {
 }
 .portfolio-root .linux-titlebar { min-height:54px; padding:14px 18px; background:#111927 !important; }
 .portfolio-root .linux-titlebar .mono { color:#edf1f6 !important; }
-.portfolio-root .linux-command-chips { gap:9px; padding:12px 16px; }
+.portfolio-root .linux-command-chips { gap:9px; padding:12px 16px; flex-wrap:wrap; overflow:visible; }
+.portfolio-root .linux-terminal-body { scrollbar-width:none; }
+.portfolio-root .linux-terminal-body::-webkit-scrollbar { display:none; }
+.portfolio-root .linux-command-chips { scrollbar-width:none; }
+.portfolio-root .linux-command-chips::-webkit-scrollbar { display:none; }
 .portfolio-root .linux-command-chips button { min-height:38px; padding:8px 13px; color:#86f0c4 !important; }
 .portfolio-root .linux-terminal-body { gap:16px; min-height:300px; padding:18px; background:#090d15 !important; }
 .portfolio-root .linux-response-box { padding:17px 19px; border-color:#2a3548 !important; background:#151e2d !important; color:#f1ede5 !important; box-shadow:0 7px 24px rgba(0,0,0,.2); }
 .portfolio-root .linux-response-box .mono { color:#e0a36d !important; }
+.portfolio-root .linux-response-box .terminal-response-text { color:#f1ede5 !important; }
 .portfolio-root .linux-response-box .text-white\/40 { color:#aeb9c9 !important; }
 .portfolio-root .terminal-response-text { color:#f1ede5 !important; font-family:var(--font-sans),system-ui,sans-serif !important; font-size:14px !important; line-height:1.72 !important; letter-spacing:.005em; overflow-wrap:anywhere; }
 .portfolio-root .user-command-bubble { padding:11px 14px; border-color:#344256; color:#e8edf5 !important; background:#192536; line-height:1.6; }

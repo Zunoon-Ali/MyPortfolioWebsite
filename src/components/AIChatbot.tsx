@@ -235,9 +235,9 @@ Feel free to ask any questions about programming, tech stacks, university life a
     if (quickFileCommand) {
       const command = raw.trim().toLowerCase();
       if (command === 'cat projects.txt') {
-        const featured = featuredProjects.map((project, index) => `${index + 1}. ${project.title}\n${project.subtitle}\nContribution: ${project.role}\nSolution: ${project.solutionDelivered}\nTechnology: ${project.techStack.join(', ')}`).join('\n\n');
-        const side = otherProjects.map((project, index) => `${index + 1}. ${project.title}\n${project.description}\nTechnology: ${project.tech.join(', ')}`).join('\n\n');
-        replyText = `Featured projects\n\n${featured || 'No featured project records are available.'}\n\nOther projects\n\n${side || 'No other project records are available.'}`;
+        const featured = featuredProjects.slice(0, 4).map((project) => `${project.title}: ${project.subtitle}`).join('\n');
+        const side = otherProjects.slice(0, 3).map((project) => `${project.title}: ${project.description.slice(0, 120).trim()}${project.description.length > 120 ? '…' : ''}`).join('\n');
+        replyText = `Featured work\n${featured || 'No featured project records are available.'}\n\nMore projects\n${side || 'No other project records are available.'}`;
         links = [{ label: 'View featured projects', url: '#systems-showcase' }, { label: 'View side projects', url: '#small-projects' }];
       } else if (command === 'cat education.txt') {
         replyText = education?.length ? education.map((item, index) => `${index + 1}. ${item.degree}\n${item.institution}\nDates: ${item.dates}${item.expectedGraduation ? `\nExpected graduation: ${item.expectedGraduation}` : ''}${item.summary ? `\n${item.summary}` : ''}`).join('\n\n') : 'Education details are not available in the current portfolio data.';
