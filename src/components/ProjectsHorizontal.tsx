@@ -5,6 +5,7 @@ import { usePortfolioStore } from '../store/portfolioStore';
 import type { FeaturedProject } from '../types/portfolio';
 import { FiArrowRight, FiArrowLeft, FiLayers, FiExternalLink } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
+import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +29,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
     let lastCardIndex = -1;
     const cards = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('.gsap-horizontal-card'));
     const horizontalMode = template === 'horizontal-showcase';
+    const stopMobileReveals = observeMobileProjectCards(section, '.gsap-horizontal-card');
 
     const updateRailState = () => {
       const viewport = track.parentElement;
@@ -62,6 +64,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
     // The showcase is a core navigation pattern: keep its vertical-to-horizontal
     // mapping available even when the OS asks for reduced decorative motion.
     media.add('(min-width: 1024px)', () => {
+      if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
       const cleanupListeners: Array<() => void> = [];
 
       if (!horizontalMode) {
@@ -119,11 +122,12 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
     });
 
     media.add('(max-width: 1023px)', () => {
-      if (horizontalMode) return;
+      if (horizontalMode || window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
       gsap.fromTo(cards, { y: 22, opacity: 0.65 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: section, start: 'top 78%', toggleActions: 'play none none reverse' } });
     });
 
     return () => {
+      stopMobileReveals();
       viewport?.removeEventListener('scroll', updateRailState);
       media.revert();
       scrollTriggerRef.current = null;
@@ -131,6 +135,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
   }, [visibleProjects, template]);
 
   useEffect(() => {
+    if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(frame);
   }, [showAll]);

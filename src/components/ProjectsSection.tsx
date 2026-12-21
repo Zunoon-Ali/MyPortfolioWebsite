@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
+import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
 const ProjectInterfacePreview: React.FC<{ title: string; image?: string; index: number }> = ({ title, image, index }) => (
   <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" style={{ '--mini-preview-index': index } as React.CSSProperties}>
@@ -24,7 +25,9 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!sectionRef.current || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
+    if (!sectionRef.current) return;
+    const stopMobileReveals = observeMobileProjectCards(sectionRef.current, '.mini-project-card');
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return stopMobileReveals;
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.mini-project-card');
       gsap.fromTo(cards, { y: 54, opacity: 0, rotateX: 9, scale: .96 }, {
@@ -46,7 +49,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         ctx.add(() => { card.removeEventListener('mousemove', move); card.removeEventListener('mouseleave', leave); });
       });
     }, sectionRef);
-    return () => ctx.revert();
+    return () => { stopMobileReveals(); ctx.revert(); };
   }, [otherProjects]);
 
   if (!otherProjects.length) return null;

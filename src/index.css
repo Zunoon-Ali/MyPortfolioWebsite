@@ -4764,4 +4764,13 @@ a {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .portfolio-root .mobile-scroll-reveal-ready .mobile-scroll-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.985);
+    transition: opacity .48s cubic-bezier(.2,.7,.2,1), transform .48s cubic-bezier(.2,.7,.2,1);
+  }
+  .portfolio-root .mobile-scroll-reveal-ready .mobile-scroll-reveal.is-mobile-revealed {
+    opacity: 1;
+    transform: none;
+  }
 }
