@@ -1,30 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
-const ProjectInterfacePreview: React.FC<{ title: string; image?: string; link: string; index: number }> = ({ title, image, link, index }) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [showLiveSite, setShowLiveSite] = useState(false);
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1024px) and (pointer: fine)');
-    const update = () => setShowLiveSite(desktop.matches);
-    update();
-    desktop.addEventListener('change', update);
-    return () => desktop.removeEventListener('change', update);
-  }, []);
-  return <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" data-preview-index={index}>
+const ProjectInterfacePreview: React.FC<{ title: string; index: number }> = ({ title, index }) => {
+  const kind = /nova/i.test(title) ? 'gaming' : /taskflow/i.test(title) ? 'tasks' : /kovee|gsap/i.test(title) ? 'editorial' : /focuslist/i.test(title) ? 'focus' : /frethos/i.test(title) ? 'store' : /playlist|music/i.test(title) ? 'music' : 'dashboard';
+  return <span className={`mini-project-preview mini-project-ui-preview preview-${kind}`} aria-hidden="true" data-preview-index={index}>
     <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small><span>{title}</span></span>
-    <span className="mini-ui-window">
-      <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
-      <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
-      {showLiveSite && <iframe className="mini-ui-live-frame" src={link} title={`${title} live website preview`} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms" tabIndex={-1} />}
-      {image && imageLoaded && <img className="mini-ui-site-shot" src={image} alt="" loading="lazy" decoding="async" />}
+    <span className="mini-ui-window mini-ui-window-art">
+      {kind === 'gaming' && <><span className="mock-topline">NOVA / DISCOVER <i>Search games</i></span><span className="mock-hero"><small>YOUR NEXT ADVENTURE</small><strong>Find your<br />next world.</strong><i>Explore library ↗</i></span><span className="mock-game-grid"><i /><i /><i /></span></>}
+      {kind === 'tasks' && <><span className="mock-workspace-head"><b>TaskFlow</b><i>Today · My workspace</i><i>＋ New task</i></span><span className="mock-task-columns"><i><b>To do</b><em /><em /><em /></i><i><b>In progress</b><em /><em /></i><i><b>Done</b><em /><em /></i></span></>}
+      {kind === 'editorial' && <><span className="mock-editorial-nav">KOVEE <i>Menu</i></span><span className="mock-editorial-hero"><small>SUMMER, IN MOTION</small><strong>Made to<br />make a scene.</strong><i>Discover the collection ↗</i></span><span className="mock-editorial-image" /></>}
+      {kind === 'focus' && <><span className="mock-focus-head"><b>FocusList</b><i>Tuesday, your way</i><i>＋</i></span><span className="mock-focus-title">Today <small>4 tasks</small></span><span className="mock-focus-row"><i>✓</i><b>Plan the week</b><small>9:30 AM</small></span><span className="mock-focus-row"><i>✓</i><b>Review project notes</b><small>11:00 AM</small></span><span className="mock-focus-row"><i>○</i><b>Build something useful</b><small>2:00 PM</small></span></>}
+      {kind === 'store' && <><span className="mock-store-nav">FRETHOS <i>NEW IN　 WOMEN　 MEN</i><i>Bag 02</i></span><span className="mock-store-hero"><small>THE EVERYDAY EDIT</small><strong>Wear your<br />own story.</strong><i>Explore new arrivals</i></span><span className="mock-store-products"><i /><i /><i /></span></>}
+      {kind === 'music' && <><span className="mock-music-side"><b>PLAYLIST</b><i>Home</i><i>Discover</i><i>Your library</i></span><span className="mock-music-main"><small>MADE FOR YOU</small><strong>Good things<br />on repeat.</strong><span className="mock-album-art">♫</span><i>Recently played　　Your mixes</i></span></>}
+      {kind === 'dashboard' && <><span className="mini-ui-sidebar"><i /><i /><i /><i /></span><span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span></>}
     </span>
-    <span className="mini-ui-caption">{showLiveSite ? 'LIVE SITE PREVIEW' : 'INTERFACE PREVIEW'}</span>
-    {image && <img className="mini-ui-image-loader" src={image} alt="" loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.remove(); }} />}
+    <span className="mini-ui-caption">PROJECT UI</span>
   </span>;
 };
 
@@ -78,7 +72,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
-              <ProjectInterfacePreview title={item.title} image={item.image} link={item.link} index={index} />
+              <ProjectInterfacePreview title={item.title} index={index} />
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>
