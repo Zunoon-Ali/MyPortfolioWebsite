@@ -35,7 +35,11 @@ export function Credentials() {
             <p className="label">Selected milestones</p>
             <h2 className="heading-lg">Certificates</h2>
           </div>
-          <div className="credentials-heading-tools"><p className="body-md">A small selection of learning and competition certificates.</p><div className="credential-slider-controls"><button type="button" aria-label="Previous certificates" onClick={() => railRef.current?.scrollBy({ left: -railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowLeft /></button><button type="button" aria-label="Next certificates" onClick={() => railRef.current?.scrollBy({ left: railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowRight /></button></div></div>
+          <div className="credentials-heading-tools">
+            <p className="body-md">A small selection of learning and competition certificates.</p>
+            <a className="credential-resume-download" href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf"><FiDownload aria-hidden="true" /> Download Resume</a>
+            <div className="credential-slider-controls"><button type="button" aria-label="Previous certificates" onClick={() => railRef.current?.scrollBy({ left: -railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowLeft /></button><button type="button" aria-label="Next certificates" onClick={() => railRef.current?.scrollBy({ left: railRef.current.clientWidth, behavior: 'smooth' })}><FiArrowRight /></button></div>
+          </div>
         </div>
 
         <div className="credential-grid" ref={railRef} tabIndex={0} aria-label="Certificate slider">

@@ -144,7 +144,7 @@ export const Hero: React.FC<HeroProps> = ({ loadingComplete = true }) => {
               </button>
             </div>
 
-            <p className="hero-tech-note">{techStack.slice(0, 4).map((item) => item.name).join(' · ')} <a href="/assets/Muhammad-Zunoon-Ali-CV.pdf" download="Muhammad-Zunoon-Ali-CV.pdf">Resume ↗</a></p>
+            <p className="hero-tech-note">{techStack.slice(0, 4).map((item) => item.name).join(' · ')} <a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf">Resume ↗</a></p>
           </div>
 
           {/* Right Column: personal brand portrait */}
