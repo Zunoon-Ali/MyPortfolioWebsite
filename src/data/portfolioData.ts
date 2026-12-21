@@ -203,7 +203,6 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Interactive gaming discovery platform with high-performance responsive UI, dynamic search filtering, and fluid GSAP micro-animations.',
     tech: ['React', 'Tailwind CSS', 'GSAP'],
     link: 'https://nova-gamiing-hub.netlify.app/',
-    image: '/assets/nova-hub.webp',
   },
   {
     title: 'TaskFlow Productivity UI',
@@ -211,7 +210,6 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Responsive productivity management dashboard featuring drag-friendly task states, sticky navigation, and optimized device layouts.',
     tech: ['React', 'Tailwind CSS', 'State Management'],
     link: 'https://taskflow-clone.netlify.app/',
-    image: '/assets/taskflow.jpg',
   },
   {
     title: 'Kovee GSAP Interactive Experience',
@@ -219,7 +217,6 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Visually arresting desktop landing experience engineered with GSAP timeline sequencing, scroll triggers, and typography choreography.',
     tech: ['JavaScript', 'GSAP', 'ScrollTrigger'],
     link: 'https://kove-gsap-desktop-prev.netlify.app/',
-    image: '/assets/kovee.png',
   },
   {
     title: 'FocusList Tracker',
@@ -227,7 +224,6 @@ export const OTHER_PROJECTS: OtherProject[] = [
       'Minimalist task tracking utility designed with state-based filtering, local persistence, and distraction-free typography.',
     tech: ['React', 'CSS Modules'],
     link: 'https://focuslist-track.netlify.app/',
-    image: '/assets/focusList.png',
   },
 ];
 

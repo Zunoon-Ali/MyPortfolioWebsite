@@ -1,22 +1,23 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
-const ProjectInterfacePreview: React.FC<{ title: string; image?: string; index: number }> = ({ title, image, index }) => (
-  <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" style={{ '--mini-preview-index': index } as React.CSSProperties}>
+const ProjectInterfacePreview: React.FC<{ title: string; image?: string; index: number }> = ({ title, image, index }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+  return <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" data-preview-index={index}>
     <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small><span>{title}</span></span>
     <span className="mini-ui-window">
-      {image ? <img className="mini-ui-site-shot" src={image} alt="" loading="lazy" decoding="async" /> : <>
-        <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
-        <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
-      </>}
+      <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
+      <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+      {image && imageLoaded && <img className="mini-ui-site-shot" src={image} alt="" loading="lazy" decoding="async" />}
     </span>
-    <span className="mini-ui-caption">SITE PREVIEW</span>
-  </span>
-);
+    <span className="mini-ui-caption">INTERFACE PREVIEW</span>
+    {image && <img className="mini-ui-image-loader" src={image} alt="" loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.remove(); }} />}
+  </span>;
+};
 
 gsap.registerPlugin(ScrollTrigger);
 

@@ -9,6 +9,26 @@ import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const ProjectPreview: React.FC<{ project: FeaturedProject }> = ({ project }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+  return (
+    <div className="project-visual-preview" data-project={project.id}>
+      <div className="project-visual-top"><span /><span /><span /><small>PRODUCT INTERFACE</small></div>
+      <div className="project-visual-layout">
+        <div className="project-visual-sidebar"><i /><i /><i /><i /></div>
+        <div className="project-visual-content">
+          <span className="project-visual-eyebrow">{project.category}</span>
+          <strong>{project.title}</strong>
+          <div className="project-visual-stats"><i /><i /><i /></div>
+          <div className="project-visual-chart"><i /><i /><i /><i /><i /><i /><i /></div>
+          <div className="project-visual-lines"><i /><i /><i /></div>
+        </div>
+      </div>
+      {project.coverImage && <img className={`project-visual-cover${imageLoaded ? ' is-loaded' : ''}`} src={project.coverImage} alt={`${project.title} interface`} loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.remove(); }} />}
+    </div>
+  );
+};
+
 export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template = 'horizontal-showcase' }) => {
   const { featuredProjects: FEATURED_PROJECTS } = usePortfolioContent();
   const { openProject } = usePortfolioStore();
@@ -224,7 +244,7 @@ export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template =
               }`}
               onClick={() => openProject(project)}
             >
-              {project.coverImage ? <img className="showcase-cover-image" src={project.coverImage} alt={`${project.title} project preview`} loading="lazy" /> : <div className="project-visual-preview" data-project={project.id} aria-hidden="true"><div className="project-visual-top"><span /><span /><span /><small>PROJECT PREVIEW</small></div><div className="project-visual-layout"><div className="project-visual-sidebar"><i /><i /><i /><i /></div><div className="project-visual-content"><span className="project-visual-eyebrow">{project.category}</span><strong>{project.title}</strong><div className="project-visual-stats"><i /><i /><i /></div><div className="project-visual-chart"><i /><i /><i /><i /><i /><i /><i /></div><div className="project-visual-lines"><i /><i /><i /></div></div></div></div>}
+              <ProjectPreview project={project} />
               <div>
                 {/* Card Header: Number & Category Badge */}
                 <div className="flex items-center justify-between mb-md">
