@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import '../src/index.css';
 import PwaRegister from './pwa-register';
@@ -63,11 +64,28 @@ const jsonLd = {
   sameAs: ['https://github.com/Zunoon1090'],
 };
 
+const retireLegacyWorkerScript = `(() => {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    registrations.forEach((registration) => {
+      const worker = registration.active || registration.waiting || registration.installing;
+      if (!worker) return;
+      try {
+        const workerUrl = new URL(worker.scriptURL);
+        if (workerUrl.origin === location.origin && workerUrl.pathname === '/sw.js') {
+          registration.update().catch(() => {});
+        }
+      } catch {}
+    });
+  }).catch(() => {});
+})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <Script id="retire-legacy-portfolio-worker" strategy="beforeInteractive">{retireLegacyWorkerScript}</Script>
         {children}
         <PwaRegister />
       </body>
