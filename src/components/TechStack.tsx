@@ -10,7 +10,7 @@ export const TechStack: React.FC = () => {
   const sectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const cleanups: Array<() => void> = [];

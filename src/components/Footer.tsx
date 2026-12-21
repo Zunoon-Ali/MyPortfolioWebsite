@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
 
   useEffect(() => {
     const footer = footerRef.current;
-    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.footer-reveal', { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: footer, start: 'top 82%', toggleActions: 'play none none reverse' } });
     }, footer);

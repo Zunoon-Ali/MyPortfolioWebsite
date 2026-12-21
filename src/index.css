@@ -4738,6 +4738,7 @@ a {
 .portfolio-root .mini-ui-main { display:flex; min-width:0; flex-direction:column; gap:5px; padding:10px; color:#26354a; }
 .portfolio-root .mini-ui-greeting { color:#7b8795; font:7px/1.3 var(--font-mono); letter-spacing:.06em; }
 .portfolio-root .mini-ui-main > strong { overflow:hidden; color:#20364d; font-size:clamp(10px,1.4vw,17px); line-height:1.2; text-overflow:ellipsis; white-space:nowrap; }
+
 .portfolio-root .mini-ui-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
 .portfolio-root .mini-ui-metrics i { height:19px; border:1px solid #dce2e8; border-radius:4px; background:linear-gradient(180deg,#fff,#f4f6f8); }
 .portfolio-root .mini-ui-chart { display:flex; height:34px; align-items:end; gap:4px; padding:4px 8px; border:1px solid #e0e5e9; border-radius:4px; background:linear-gradient(180deg,#fff,#f7f8f9); }
@@ -4753,4 +4754,14 @@ a {
 @media(max-width:700px) {
   .portfolio-root .inquiry-service-dropdown .inquiry-chips-grid { grid-template-columns:minmax(0,1fr); max-height:220px; }
   .portfolio-root .credential-viewer iframe { min-height:0; }
+}
+
+/* Avoid pre-allocating a GPU layer for every card on mobile browsers. */
+@media (pointer: coarse), (max-width: 767px) {
+  .portfolio-root *, .admin-page * { will-change: auto !important; }
+  .portfolio-root .hero-portrait-wrapper { filter: none; }
+  .portfolio-root :is(.glass-card, .project-card, .showcase-card, .capability-item, .approach-item, .gsap-tech-card) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

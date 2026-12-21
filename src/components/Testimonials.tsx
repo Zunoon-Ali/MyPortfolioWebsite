@@ -12,7 +12,7 @@ export function Testimonials() {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!testimonials.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !sectionRef.current) return;
+    if (!testimonials.length || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches || !sectionRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.testimonial-card', { y: 30, opacity: 0.25 }, {
         y: 0, opacity: 1, duration: 0.65, stagger: 0.12, ease: 'power3.out',

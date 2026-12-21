@@ -95,7 +95,8 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    if (loadingComplete) {
+    const mobileLayout = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches;
+    if (loadingComplete && !mobileLayout) {
       let frame = 0;
       const refresh = () => {
         cancelAnimationFrame(frame);

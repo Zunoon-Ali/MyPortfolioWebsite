@@ -9,7 +9,7 @@ export const HeroPortraitLens: React.FC = () => {
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!frame || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     let removeListeners = () => undefined;
 
     const ctx = gsap.context(() => {

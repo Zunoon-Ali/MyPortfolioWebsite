@@ -10,7 +10,7 @@ export const Intro: React.FC = () => {
   const introRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
     if (prefersReducedMotion || !introRef.current) return;
 
     const ctx = gsap.context(() => {

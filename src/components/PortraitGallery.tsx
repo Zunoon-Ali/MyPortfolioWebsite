@@ -17,7 +17,7 @@ export function PortraitGallery() {
   const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !galleryRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches || !galleryRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.about-portrait', { y: 38, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.12, duration: 0.75, ease: 'power3.out', scrollTrigger: { trigger: galleryRef.current, start: 'top 82%', toggleActions: 'play none none reverse' } });
     }, galleryRef);

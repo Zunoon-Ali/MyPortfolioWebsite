@@ -24,7 +24,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!sectionRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!sectionRef.current || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.mini-project-card');
       gsap.fromTo(cards, { y: 54, opacity: 0, rotateX: 9, scale: .96 }, {

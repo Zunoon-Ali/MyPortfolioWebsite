@@ -19,7 +19,7 @@ export const KineticWords: React.FC = () => {
     const container = containerRef.current;
     if (!container) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
     if (prefersReducedMotion) return;
 
     const rows = container.querySelectorAll('.kinetic-word-row');

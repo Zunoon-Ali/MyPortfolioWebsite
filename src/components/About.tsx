@@ -12,7 +12,7 @@ export const About: React.FC<{ template?: string }> = ({ template = 'profile-spl
   const currentEducation = education[0];
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !aboutRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches || !aboutRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.about-credential-card', { y: 34, opacity: 0.25 }, {
         y: 0,

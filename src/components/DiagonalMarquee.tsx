@@ -21,7 +21,7 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
 
   useEffect(() => {
     if (!trackRef1.current || !trackRef2.current) return;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
 
     let removeHoverListeners = () => {};
     const ctx = gsap.context(() => {
@@ -58,7 +58,9 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
         window.removeEventListener('resize', handleResize);
         resizeObserver.disconnect();
       };
-      ScrollTrigger.create({ start: 0, onUpdate: (self) => setMotion(self.direction || 1, self.getVelocity()) });
+      if (!prefersReducedMotion) {
+        ScrollTrigger.create({ start: 0, onUpdate: (self) => setMotion(self.direction || 1, self.getVelocity()) });
+      }
     }, marqueeRef);
 
     return () => { removeHoverListeners(); ctx.revert(); };

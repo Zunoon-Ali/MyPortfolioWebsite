@@ -21,7 +21,7 @@ export const Hero: React.FC<HeroProps> = ({ loadingComplete = true }) => {
 
   // GSAP Hero Entrance & Magnetic Button Interactions
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
     if (prefersReducedMotion || !heroRef.current) return;
     if (!loadingComplete) return;
 

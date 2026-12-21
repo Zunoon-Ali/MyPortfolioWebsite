@@ -36,7 +36,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
 
   useEffect(() => {
     const header = document.querySelector('.portfolio-root .navbar');
-    if (!header || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!header || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     gsap.fromTo(header, { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .62, delay: .03, ease: 'power3.out', clearProps: 'transform' });
     return () => { gsap.killTweensOf(header); };
   }, []);
