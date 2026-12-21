@@ -73,11 +73,16 @@ const retireLegacyWorkerScript = `(() => {
       try {
         const workerUrl = new URL(worker.scriptURL);
         if (workerUrl.origin === location.origin && workerUrl.pathname === '/sw.js') {
-          registration.update().catch(() => {});
+          // The former worker used network-first plus Response.error() on
+          // failure. That can fail the document navigation before an updated
+          // worker ever gets a chance to install, so retire the registration
+          // directly from the already-loaded HTML instead of waiting on update.
+          registration.unregister().catch(() => {});
         }
       } catch {}
     });
   }).catch(() => {});
+  caches.delete('zunoon-portfolio-v1').catch(() => {});
 })();`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
