@@ -5,16 +5,25 @@ import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
-const ProjectInterfacePreview: React.FC<{ title: string; image?: string; index: number }> = ({ title, image, index }) => {
+const ProjectInterfacePreview: React.FC<{ title: string; image?: string; link: string; index: number }> = ({ title, image, link, index }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [showLiveSite, setShowLiveSite] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px) and (pointer: fine)');
+    const update = () => setShowLiveSite(desktop.matches);
+    update();
+    desktop.addEventListener('change', update);
+    return () => desktop.removeEventListener('change', update);
+  }, []);
   return <span className="mini-project-preview mini-project-ui-preview" aria-hidden="true" data-preview-index={index}>
     <span className="mini-ui-browser-bar"><i /><i /><i /><small>PROJECT INTERFACE</small><span>{title}</span></span>
     <span className="mini-ui-window">
       <span className="mini-ui-sidebar"><i /><i /><i /><i /></span>
       <span className="mini-ui-main"><span className="mini-ui-greeting">Workspace / Overview</span><strong>{title}</strong><span className="mini-ui-metrics"><i /><i /><i /></span><span className="mini-ui-chart"><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+      {showLiveSite && <iframe className="mini-ui-live-frame" src={link} title={`${title} live website preview`} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms" tabIndex={-1} />}
       {image && imageLoaded && <img className="mini-ui-site-shot" src={image} alt="" loading="lazy" decoding="async" />}
     </span>
-    <span className="mini-ui-caption">INTERFACE PREVIEW</span>
+    <span className="mini-ui-caption">{showLiveSite ? 'LIVE SITE PREVIEW' : 'INTERFACE PREVIEW'}</span>
     {image && <img className="mini-ui-image-loader" src={image} alt="" loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.remove(); }} />}
   </span>;
 };
@@ -69,7 +78,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
-              <ProjectInterfacePreview title={item.title} image={item.image} index={index} />
+              <ProjectInterfacePreview title={item.title} image={item.image} link={item.link} index={index} />
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>

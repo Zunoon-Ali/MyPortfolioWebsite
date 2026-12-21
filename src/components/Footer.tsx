@@ -43,7 +43,7 @@ export const Footer: React.FC = () => {
 
           <nav className="footer-editorial-nav" aria-label="Footer navigation">
             <a href="/#systems-showcase">Selected work</a>
-            <a href="/#credentials">Credentials</a>
+            <a href="/#credentials">Certificates</a>
             <a href="/#about">About</a>
             <Link href="/blogs">Writing</Link>
             <a href="/#contact">Contact</a>
