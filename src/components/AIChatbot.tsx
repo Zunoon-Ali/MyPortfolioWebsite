@@ -37,13 +37,17 @@ function cleanTerminalText(value: string) {
     .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/g, '$1')
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/__(.*?)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
     .replace(/(^|\s)\*([^*\n]+)\*(?=\s|$)/g, '$1$2')
     .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^\s*[-*+]\s+/gm, '• ');
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '• ')
+    .replace(/[\*_`]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 // Context for the portfolio assistant
-const SYSTEM_GUIDANCE = `You are the portfolio assistant. Answer warmly, accurately, and concisely using only the current portfolio context supplied below. Do not invent project results, employment details, contact information, testimonials, or availability. If a detail is missing, say so and offer the contact section.`;
+const SYSTEM_GUIDANCE = `You are Zunoon Ali's portfolio assistant. Use only the portfolio context supplied below as your source of truth. Answer the exact question, in the same language and script style the visitor used. For Roman Urdu, answer in natural Roman Urdu. Search all relevant sections, including projects, side projects, services, capabilities, education, experience, technology, FAQs, profile, contact, and availability. Explain project contribution, features, stack, or role only when the supplied records support it. For availability, distinguish general availability from a specific job opening. Never claim a specific vacancy, employment term, result, client, credential, rate, or metric unless it appears in the data. If the data is silent, say exactly what is missing and suggest the relevant contact route. Write clear, aligned short paragraphs with a useful label when needed. Do not use Markdown syntax, asterisks, hyphen bullets, tables, or raw URLs as decoration. Keep the answer focused and readable.`;
 
 export const AIChatbot: React.FC = () => {
   const { personalInfo, featuredProjects, otherProjects, techStack, experience, education, capabilities, whatICanBuild, developmentApproach, faqs } = usePortfolioContent();
@@ -229,9 +233,26 @@ Feel free to ask any questions about programming, tech stacks, university life a
     let source: 'assistant' | 'kernel' = 'assistant';
     let links: Message['links'] = undefined;
     if (quickFileCommand) {
-      const fallback = generateContextualAnswer(raw);
-      replyText = fallback.text;
-      links = fallback.links;
+      const command = raw.trim().toLowerCase();
+      if (command === 'cat projects.txt') {
+        const featured = featuredProjects.map((project, index) => `${index + 1}. ${project.title}\n${project.subtitle}\nContribution: ${project.role}\nSolution: ${project.solutionDelivered}\nTechnology: ${project.techStack.join(', ')}`).join('\n\n');
+        const side = otherProjects.map((project, index) => `${index + 1}. ${project.title}\n${project.description}\nTechnology: ${project.tech.join(', ')}`).join('\n\n');
+        replyText = `Featured projects\n\n${featured || 'No featured project records are available.'}\n\nOther projects\n\n${side || 'No other project records are available.'}`;
+        links = [{ label: 'View featured projects', url: '#systems-showcase' }, { label: 'View side projects', url: '#small-projects' }];
+      } else if (command === 'cat education.txt') {
+        replyText = education?.length ? education.map((item, index) => `${index + 1}. ${item.degree}\n${item.institution}\nDates: ${item.dates}${item.expectedGraduation ? `\nExpected graduation: ${item.expectedGraduation}` : ''}${item.summary ? `\n${item.summary}` : ''}`).join('\n\n') : 'Education details are not available in the current portfolio data.';
+        links = [{ label: 'View education', url: '#education' }];
+      } else if (command === 'cat experience.txt') {
+        replyText = experience?.length ? experience.map((item, index) => `${index + 1}. ${item.role}\n${item.place}\nDates: ${item.dates}${item.summary ? `\n${item.summary}` : ''}${item.technologies?.length ? `\nTechnology: ${item.technologies.join(', ')}` : ''}`).join('\n\n') : 'Experience details are not available in the current portfolio data.';
+        links = [{ label: 'View experience', url: '#about' }];
+      } else if (command === 'cat tech-stack.txt') {
+        replyText = techStack.length ? techStack.map((item, index) => `${index + 1}. ${item.name}\n${item.category} · ${item.level}\n${item.description}`).join('\n\n') : 'Technology details are not available in the current portfolio data.';
+        links = [{ label: 'View technology stack', url: '#stack' }];
+      } else {
+        replyText = `${personalInfo.name}\nEmail: ${personalInfo.email}${personalInfo.phone ? `\nPhone: ${personalInfo.phone}` : ''}\nLocation: ${personalInfo.location}\nAvailability: ${personalInfo.availability}\nGitHub: ${personalInfo.githubUrl}\nLinkedIn: ${personalInfo.linkedinUrl}`;
+        links = [{ label: 'Open contact section', url: '#contact' }, { label: 'Chat on WhatsApp', url: personalInfo.whatsappUrl || '#contact', isWhatsApp: true }];
+      }
+      source = 'kernel';
       source = 'kernel';
     } else if (automationRoleQuestion) {
       const automation = whatICanBuild.find((category) => /automation/i.test(category.title));
@@ -269,7 +290,7 @@ Feel free to ask any questions about programming, tech stacks, university life a
       id: `msg-${Date.now() + 1}`,
       sender: 'ai',
       source,
-      text: replyText,
+      text: cleanTerminalText(replyText),
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       links,
     };

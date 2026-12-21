@@ -4783,3 +4783,45 @@ a {
     transform: none;
   }
 }
+
+/* Developer terminal: high contrast, generous spacing, and viewport-safe sizing. */
+.portfolio-root .linux-terminal-window {
+  width: min(640px, calc(100vw - 40px));
+  height: min(760px, 78dvh);
+  max-height: calc(100dvh - 104px - env(safe-area-inset-bottom));
+  border-color: rgba(216,137,72,.36) !important;
+  background: #090d15 !important;
+  box-shadow: 0 24px 90px rgba(0,0,0,.62), 0 0 0 1px rgba(216,137,72,.08) !important;
+}
+.portfolio-root .linux-titlebar { min-height:54px; padding:14px 18px; background:#111927 !important; }
+.portfolio-root .linux-titlebar .mono { color:#edf1f6 !important; }
+.portfolio-root .linux-command-chips { gap:9px; padding:12px 16px; }
+.portfolio-root .linux-command-chips button { min-height:38px; padding:8px 13px; color:#86f0c4 !important; }
+.portfolio-root .linux-terminal-body { gap:16px; min-height:300px; padding:18px; background:#090d15 !important; }
+.portfolio-root .linux-response-box { padding:17px 19px; border-color:#2a3548 !important; background:#151e2d !important; color:#f1ede5 !important; box-shadow:0 7px 24px rgba(0,0,0,.2); }
+.portfolio-root .linux-response-box .mono { color:#e0a36d !important; }
+.portfolio-root .linux-response-box .text-white\/40 { color:#aeb9c9 !important; }
+.portfolio-root .terminal-response-text { color:#f1ede5 !important; font-family:var(--font-sans),system-ui,sans-serif !important; font-size:14px !important; line-height:1.72 !important; letter-spacing:.005em; overflow-wrap:anywhere; }
+.portfolio-root .user-command-bubble { padding:11px 14px; border-color:#344256; color:#e8edf5 !important; background:#192536; line-height:1.6; }
+.portfolio-root .linux-terminal-input-bar { gap:11px; padding:14px 16px; }
+.portfolio-root .linux-terminal-input-bar > span { color:#80e6bd !important; }
+.portfolio-root .linux-terminal-input-bar input { min-height:44px; color:#f1ede5 !important; background:#101725 !important; font-size:14px !important; line-height:1.45; }
+.portfolio-root .linux-terminal-input-bar input::placeholder { color:#a5afbe !important; opacity:1; }
+.portfolio-root .linux-terminal-input-bar button { flex:0 0 40px; min-width:40px; min-height:40px; }
+.portfolio-root .ai-chat-window :is(a,button) { max-width:100%; }
+@media (max-width: 900px) {
+  .portfolio-root .linux-terminal-window { width:min(620px,calc(100vw - 28px)); right:14px; height:min(700px,76dvh); }
+}
+@media (max-width: 600px) {
+  .portfolio-root .linux-terminal-window { right:10px; bottom:calc(76px + env(safe-area-inset-bottom)); width:calc(100vw - 20px); height:min(72dvh,640px); max-height:calc(100dvh - 100px - env(safe-area-inset-bottom)); border-radius:14px; }
+  .portfolio-root .linux-titlebar { min-height:48px; padding:11px 12px; }
+  .portfolio-root .linux-titlebar .mono { max-width:calc(100vw - 120px); font-size:10px !important; }
+  .portfolio-root .linux-command-chips { gap:7px; padding:9px 10px; }
+  .portfolio-root .linux-command-chips button { min-height:36px; padding:7px 10px; font-size:11px !important; }
+  .portfolio-root .linux-terminal-body { gap:12px; min-height:180px; padding:12px; }
+  .portfolio-root .linux-response-box { padding:13px 14px; border-radius:10px; }
+  .portfolio-root .terminal-response-text { font-size:13px !important; line-height:1.68 !important; }
+  .portfolio-root .linux-terminal-input-bar { gap:7px; padding:10px; }
+  .portfolio-root .linux-terminal-input-bar > span { max-width:72px; overflow:hidden; font-size:9px !important; }
+  .portfolio-root .linux-terminal-input-bar input { min-height:42px; padding:9px 10px; font-size:12px !important; }
+}
