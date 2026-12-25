@@ -28,9 +28,9 @@ import { usePortfolioContent } from './components/PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const renderSection = (section: PortfolioSection) => {
+const renderSection = (section: PortfolioSection, theme: 'dark' | 'light', onToggleTheme: () => void) => {
   switch (section.id) {
-    case 'hero': return <Hero loadingComplete />;
+    case 'hero': return <Hero theme={theme} onToggleTheme={onToggleTheme} />;
     case 'philosophy': return <Intro />;
     case 'featuredProjects': return <ProjectsHorizontal template={section.template} />;
     case 'otherProjects': return <ProjectsSection template={section.template} />;
@@ -53,18 +53,28 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const headings = document.querySelectorAll<HTMLElement>('.portfolio-root .heading-lg:not(.gsap-intro-text), .portfolio-root .studio-section-heading h2, .portfolio-root .contact-heading h2, .portfolio-root .footer-editorial-top h2');
+    const details = document.querySelectorAll<HTMLElement>('.studio-principles article, .studio-service-detail, .credential-card');
     const animations: gsap.core.Tween[] = [];
+    const entrances: Animation[] = [];
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const heading = entry.target as HTMLElement;
         observer.unobserve(heading);
         if (heading.closest('[data-animation="none"]')) return;
+        if (heading.matches('.studio-principles article, .studio-service-detail, .credential-card')) {
+          entrances.push(heading.animate(
+            [{ opacity: .75, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 480, easing: 'cubic-bezier(.2,.75,.2,1)' }
+          ));
+          return;
+        }
         animations.push(gsap.fromTo(heading, { y: 18, opacity: .65 }, { y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity' }));
       });
     }, { threshold: .15 });
     headings.forEach((heading) => observer.observe(heading));
-    return () => { observer.disconnect(); animations.forEach((animation) => animation.revert()); };
+    details.forEach((detail) => observer.observe(detail));
+    return () => { observer.disconnect(); animations.forEach((animation) => animation.revert()); entrances.forEach((animation) => animation.cancel()); };
   }, [sectionSettings]);
   return <div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
     <Navbar theme={theme} onToggleTheme={onToggleTheme} />
@@ -78,7 +88,7 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
           data-animation={section.animationPreset}
           style={{ '--cms-accent': section.accent?.toLowerCase() === '#d88948' ? '#d2f36b' : section.accent } as React.CSSProperties}
         >
-          {renderSection(section)}
+          {renderSection(section, theme, onToggleTheme)}
         </div>
       ))}
     </main>
@@ -98,7 +108,7 @@ export const App: React.FC = () => {
     const saved = window.localStorage.getItem('zunoon-theme');
     const initial = saved === 'light' || saved === 'dark'
       ? saved
-      : window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      : 'dark';
     document.documentElement.dataset.theme = initial;
     setTheme(initial);
   }, []);

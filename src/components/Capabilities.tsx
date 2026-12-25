@@ -6,13 +6,6 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CAP_COLORS: Record<string, { border: string; bg: string; text: string }> = {
-  architecture: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
-  apis: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
-  frontend: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
-  data: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
-};
-
 const CAP_ICONS = [FiCpu, FiServer, FiLayers, FiDatabase];
 
 export const Capabilities: React.FC<{ template?: string }> = ({ template = 'active-stack' }) => {
@@ -77,7 +70,7 @@ export const Capabilities: React.FC<{ template?: string }> = ({ template = 'acti
         <div className="capability-list-wrap">
           {CAPABILITIES.map((cap, idx) => {
             const isActive = activeCapId === cap.id;
-            const theme = CAP_COLORS[cap.id] || CAP_COLORS['architecture'];
+            const theme = { border: 'var(--signal)', bg: 'var(--surface)', text: 'var(--signal)' };
             const IconComp = CAP_ICONS[idx % CAP_ICONS.length];
 
             return (
@@ -103,7 +96,7 @@ export const Capabilities: React.FC<{ template?: string }> = ({ template = 'acti
                     className="capability-icon-pill"
                     style={{
                       background: isActive ? theme.border : 'rgba(255,255,255,0.05)',
-                      color: isActive ? '#fff' : 'var(--clr-txt-secondary)',
+                      color: 'var(--clr-txt-secondary)',
                     }}
                   >
                     <IconComp className="text-sm" />
@@ -115,7 +108,7 @@ export const Capabilities: React.FC<{ template?: string }> = ({ template = 'acti
                   <div className="flex items-center justify-between flex-wrap gap-xs mb-xs">
                     <h3
                       className="capability-title text-xl font-bold"
-                      style={{ color: isActive ? '#fff' : 'var(--clr-txt-primary)' }}
+                      style={{ color: 'var(--clr-txt-primary)' }}
                     >
                       {cap.title}
                     </h3>

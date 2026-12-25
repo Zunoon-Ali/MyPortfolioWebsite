@@ -6,7 +6,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEP_COLORS = ['#657ecb'];
+const STEP_COLORS = ['var(--signal)'];
 const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
 
 export const Approach: React.FC<{ template?: string }> = ({ template = 'approach-timeline' }) => {
@@ -95,7 +95,7 @@ export const Approach: React.FC<{ template?: string }> = ({ template = 'approach
                     className="p-2 rounded-lg"
                     style={{
                       background: isActive ? color : 'rgba(255,255,255,0.05)',
-                      color: isActive ? '#fff' : 'var(--clr-txt-muted)',
+                      color: 'var(--clr-txt-secondary)',
                     }}
                   >
                     <IconComp className="text-base" />
@@ -106,7 +106,7 @@ export const Approach: React.FC<{ template?: string }> = ({ template = 'approach
                   <div className="flex items-center justify-between flex-wrap gap-xs mb-xs">
                     <h3
                       className="approach-title text-xl font-bold"
-                      style={{ color: isActive ? '#fff' : 'var(--clr-txt-primary)' }}
+                      style={{ color: 'var(--clr-txt-primary)' }}
                     >
                       {step.title}
                     </h3>

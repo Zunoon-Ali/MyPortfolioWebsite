@@ -10,6 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 function ProjectArtwork({ project }: { project: FeaturedProject }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const blueprint = /3d|blueprint|visualization/i.test(project.category + ' ' + project.title);
+  const commerce = /commerce|storefront|printgraphi/i.test(project.category + ' ' + project.title);
   return (
     <div className="work-art" data-project={project.id}>
       {project.coverImage && !imageFailed
@@ -22,8 +24,16 @@ function ProjectArtwork({ project }: { project: FeaturedProject }) {
               <div className="work-interface-nav"><b>ZA</b><i /><i /><i /><i /></div>
               <div className="work-interface-main">
                 <small>Overview</small><strong>{project.title}</strong>
-                <div className="work-interface-metrics"><i /><i /><i /></div>
-                <div className="work-interface-chart"><svg viewBox="0 0 240 70" preserveAspectRatio="none"><path d="M0 58 L24 48 L48 53 L72 31 L96 39 L120 23 L144 30 L168 12 L192 20 L216 9 L240 4 L240 70 L0 70 Z" /><polyline points="0,58 24,48 48,53 72,31 96,39 120,23 144,30 168,12 192,20 216,9 240,4" /></svg></div>
+                {blueprint ? <div className="work-interface-blueprint">
+                  <svg viewBox="0 0 240 110" fill="none">
+                    <path d="M30 69 120 25 210 69 120 105Z M30 69V38L120 3 210 38V69 M30 38l90 44 90-44 M120 82v23 M120 3v79 M60 54l90-43 M90 68l90-43 M60 24l90 44 M90 12l90 43" />
+                  </svg>
+                </div> : commerce ? <div className="work-interface-products">
+                  <i /><i /><i />
+                </div> : <>
+                  <div className="work-interface-metrics"><i /><i /><i /></div>
+                  <div className="work-interface-chart"><svg viewBox="0 0 240 70" preserveAspectRatio="none"><path d="M0 58 L24 48 L48 53 L72 31 L96 39 L120 23 L144 30 L168 12 L192 20 L216 9 L240 4 L240 70 L0 70 Z" /><polyline points="0,58 24,48 48,53 72,31 96,39 120,23 144,30 168,12 192,20 216,9 240,4" /></svg></div>
+                </>}
                 <div className="work-interface-rows">{project.keyFeatures.slice(0, 2).map((feature) => <span key={feature}>{feature}</span>)}</div>
               </div>
             </div>

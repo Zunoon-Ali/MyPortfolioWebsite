@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FiArrowUp } from 'react-icons/fi';
+import { scrollToPosition } from '../lib/smoothScroll';
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -17,7 +18,7 @@ export function BackToTop() {
     <button
       type="button"
       className={`back-to-top-float${visible ? ' is-visible' : ''}`}
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() => scrollToPosition(0)}
       aria-label="Back to top"
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}

@@ -1,79 +1,71 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
-import { FiArrowDownRight, FiArrowUpRight, FiMapPin } from 'react-icons/fi';
+import { FiArrowDownRight, FiArrowUpRight, FiChevronRight, FiSun, FiMoon } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
+import { BrandMark } from './BrandMark';
+import { scrollToSection } from '../lib/smoothScroll';
 
-export const Hero = ({ loadingComplete = true }: { loadingComplete?: boolean }) => {
-  const { personalInfo, techStack } = usePortfolioContent();
+const DISCIPLINES = [
+  { title: 'Full-stack development', detail: 'Business platforms, web applications and the APIs that connect them.' },
+  { title: 'Frontend engineering', detail: 'Responsive interfaces built with React and Next.js, with careful interaction design.' },
+  { title: 'AI & automation', detail: 'Practical workflows that connect software, data and automation.' },
+  { title: 'Backend architecture', detail: 'API design, databases and reliable deployment for growing products.' },
+];
+
+export function Hero({ theme = 'dark', onToggleTheme }: { theme?: 'dark' | 'light'; onToggleTheme?: () => void }) {
+  const { personalInfo } = usePortfolioContent();
   const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     const element = root.current;
-    if (!element || !loadingComplete || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const context = gsap.context(() => {
-      gsap.from('.hero-line > span', { yPercent: 100, duration: .85, stagger: .1, ease: 'power3.out', clearProps: 'transform' });
-      gsap.from('.hero-detail', { y: 14, opacity: 0, duration: .6, stagger: .07, delay: .18, ease: 'power2.out', clearProps: 'transform,opacity' });
-      gsap.from('.hero-art-portrait', { y: 24, opacity: 0, duration: .9, delay: .08, ease: 'power3.out', clearProps: 'transform,opacity' });
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 800px), (pointer: coarse)').matches) return;
+    const ctx = gsap.context(() => {
+      const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      timeline.from('.hero-back-name', { y: 25, opacity: 0, duration: .95 })
+        .from('.hero-center-image', { y: 32, opacity: 0, duration: 1 }, '-=.7')
+        .from('.hero-enter', { y: 14, opacity: 0, duration: .55, stagger: .065 }, '-=.55');
     }, element);
-    const art = element.querySelector<HTMLElement>('.hero-art');
-    const grid = element.querySelector<HTMLElement>('.hero-art-orbit');
-    if (!art || !grid || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => context.revert();
-    const x = gsap.quickTo(grid, 'x', { duration: .7, ease: 'power2.out' });
-    const y = gsap.quickTo(grid, 'y', { duration: .7, ease: 'power2.out' });
-    const move = (event: MouseEvent) => {
-      const rect = art.getBoundingClientRect();
-      x(((event.clientX - rect.left) / rect.width - .5) * 24);
-      y(((event.clientY - rect.top) / rect.height - .5) * 20);
-    };
-    const reset = () => { x(0); y(0); };
-    art.addEventListener('mousemove', move);
-    art.addEventListener('mouseleave', reset);
-    return () => {
-      art.removeEventListener('mousemove', move);
-      art.removeEventListener('mouseleave', reset);
-      x.tween.kill(); y.tween.kill(); context.revert();
-    };
-  }, [loadingComplete]);
-
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-  });
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="top" ref={root} className="studio-hero">
-      <div className="studio-hero-layout">
-        <div className="studio-hero-copy">
-          <p className="hero-availability hero-detail"><i />{personalInfo.availability}</p>
-          <div className="hero-title-block">
-            <p className="hero-line hero-line-kicker"><span>Independent developer</span></p>
-            <h1 aria-label={personalInfo.name}>
-              {personalInfo.name.split(' ').map((word, index) => <span className="hero-line" key={index}><span>{word}</span></span>)}
-            </h1>
-          </div>
-          <p className="hero-role hero-detail">{personalInfo.shortRole}<span> / </span>Digital products &amp; automation</p>
-          <p className="hero-description hero-detail">{personalInfo.statement}</p>
-          <div className="hero-actions hero-detail">
-            <button type="button" className="hero-primary" onClick={() => go('systems-showcase')}>Explore selected work <FiArrowDownRight /></button>
-            <button type="button" className="hero-secondary" onClick={() => go('contact')}>Start a conversation <FiArrowUpRight /></button>
-          </div>
-        </div>
-        <div className="hero-art" aria-label="Portrait and developer profile">
-          <div className="hero-art-grid" aria-hidden="true" />
-          <div className="hero-art-orbit" aria-hidden="true"><i /><i /><i /></div>
-          <div className="hero-art-portrait">
-            <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 800px) 90vw, 40vw" />
-          </div>
-          <div className="hero-art-top" aria-hidden="true"><span>ZA / Studio</span><span>01</span></div>
-          <div className="hero-art-caption"><span><b>{personalInfo.name}</b><small><FiMapPin /> {personalInfo.location}</small></span><a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf">Résumé <FiArrowUpRight /></a></div>
+    <section id="top" ref={root} className="studio-hero hero-stage">
+      <div className="hero-stage-grid" aria-hidden="true" />
+      <div className="hero-stage-top hero-enter">
+        <div className="hero-brand"><BrandMark /><span>{personalInfo.name}<small>{personalInfo.shortRole}</small></span></div>
+        <div className="hero-stage-top-right"><span>{personalInfo.location}</span>
+          <button type="button" onClick={onToggleTheme} aria-label={'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme'}>{theme === 'dark' ? <FiSun /> : <FiMoon />}</button>
         </div>
       </div>
-      <div className="studio-hero-bottom">
-        <span>Portfolio / 2026</span>
-        <div>{techStack.slice(0, 4).map((item) => <span key={item.name}>{item.name}</span>)}</div>
-        <button type="button" onClick={() => go('systems-showcase')}>Scroll to explore <FiArrowDownRight /></button>
+      <div className="hero-stage-scene">
+        <div className="hero-back-name" aria-hidden="true">{personalInfo.name}</div>
+        <div className="hero-center-image">
+          <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 700px) 75vw, 43vw" />
+        </div>
+        <div className="hero-stage-left hero-enter">
+          <p className="hero-stage-label"><i /> {personalInfo.availability}</p>
+          <h1>{personalInfo.name}</h1>
+          <p className="hero-stage-description">{personalInfo.statement.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')}</p>
+          <button className="hero-stage-cta" type="button" onClick={() => scrollToSection('systems-showcase')}>Explore my work <FiArrowDownRight /></button>
+        </div>
+        <div className="hero-stage-right hero-enter">
+          <p className="hero-stage-label">Areas of practice</p>
+          <div className="hero-disciplines">
+            {DISCIPLINES.map((item, index) => <button type="button" key={item.title} aria-pressed={active === index} onClick={() => setActive(index)}>
+              <span>{String(index + 1).padStart(2, '0')}</span>{item.title}<FiChevronRight />
+            </button>)}
+          </div>
+          <p className="hero-discipline-detail" key={active}>{DISCIPLINES[active].detail}</p>
+        </div>
+      </div>
+      <div className="hero-stage-bottom hero-enter">
+        <span>Independent developer</span>
+        <button type="button" onClick={() => scrollToSection('about')}>Scroll to explore <FiArrowDownRight /></button>
+        <a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download>Download résumé <FiArrowUpRight /></a>
       </div>
     </section>
   );
-};
+}
 export default Hero;

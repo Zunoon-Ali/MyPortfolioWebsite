@@ -328,9 +328,9 @@ Feel free to ask any questions about programming, tech stacks, university life a
           {/* Linux Window Titlebar with 3 Control Dots */}
           <div className="linux-titlebar flex items-center justify-between px-4 py-3 select-none">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#ff5f56] inline-block shadow-sm" />
-              <span className="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block shadow-sm" />
-              <span className="w-3 h-3 rounded-full bg-[#27c93f] inline-block shadow-sm" />
+              <span className="w-3 h-3 rounded-full terminal-dot inline-block" />
+              <span className="w-3 h-3 rounded-full terminal-dot inline-block" />
+              <span className="w-3 h-3 rounded-full terminal-dot inline-block" />
               <span className="mono text-xs text-white/90 ml-2 font-medium tracking-wide">
                 zunoon@portfolio:~ (assistant // openrouter)
               </span>

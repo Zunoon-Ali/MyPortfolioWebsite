@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import gsap from 'gsap';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePortfolioStore } from '../store/portfolioStore';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { FiArrowUpRight } from 'react-icons/fi';
+import { BrandMark } from './BrandMark';
+import { scrollToSection } from '../lib/smoothScroll';
 import { usePortfolioContent } from './PortfolioContentProvider';
 
 const NAV_LINKS: { id: string; label: string; href?: string }[] = [
@@ -37,20 +38,13 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
   }, [navigation, sections]);
 
   useEffect(() => {
-    const header = document.querySelector('.portfolio-root .navbar');
-    if (!header || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
-    gsap.fromTo(header, { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .62, delay: .03, ease: 'power3.out', clearProps: 'transform' });
-    return () => { gsap.killTweensOf(header); };
-  }, []);
-
-  useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
         const currentY = window.scrollY;
-        setScrolled(currentY > 20);
+        setScrolled(currentY > 110);
 
 
         const scrollPos = 200;
@@ -65,6 +59,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
       });
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [setActiveSection, links, isNavOpen]);
@@ -75,17 +70,12 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
       router.push(id === 'top' ? '/' : `/#${id}`);
       return;
     }
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    scrollToSection(id);
   };
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`navbar ${scrolled || pathname !== '/' || isNavOpen ? 'scrolled nav-visible' : 'nav-hidden'}`} inert={!scrolled && pathname === '/' && !isNavOpen}>
         <div className="navbar-inner">
           {/* Logo with /assets/logo.png */}
           <button
@@ -94,11 +84,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
             aria-label="Zunoon Ali — Home"
           >
             <div className="nav-logo-media">
-              <img
-                src="/assets/logo.png"
-                alt="Zunoon Ali Logo"
-                className="nav-logo-thumb"
-              />
+              <BrandMark />
               <span className="nav-logo-status-dot glow-dot" />
             </div>
             <div className="flex flex-col text-left">

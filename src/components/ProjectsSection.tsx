@@ -45,6 +45,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
     if (!sectionRef.current) return;
     const stopMobileReveals = observeMobileProjectCards(sectionRef.current, '.mini-project-card');
     if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return stopMobileReveals;
+    const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.mini-project-card');
       gsap.fromTo(cards, { y: 54, opacity: 0, rotateX: 9, scale: .96 }, {
@@ -63,10 +64,10 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         const leave = () => gsap.to(card, { rotateY: 0, rotateX: 0, y: 0, duration: .65, ease: 'elastic.out(1,.55)', overwrite: 'auto' });
         card.addEventListener('mousemove', move);
         card.addEventListener('mouseleave', leave);
-        ctx.add(() => { card.removeEventListener('mousemove', move); card.removeEventListener('mouseleave', leave); });
+        cleanups.push(() => { card.removeEventListener('mousemove', move); card.removeEventListener('mouseleave', leave); });
       });
     }, sectionRef);
-    return () => { stopMobileReveals(); ctx.revert(); };
+    return () => { stopMobileReveals(); cleanups.forEach((cleanup) => cleanup()); ctx.revert(); };
   }, [otherProjects]);
 
   if (!otherProjects.length) return null;
