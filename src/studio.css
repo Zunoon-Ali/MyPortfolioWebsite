@@ -807,7 +807,15 @@ html { scroll-behavior:auto; }
   padding:12px 16px; color:var(--signal); transition:box-shadow .2s,border-color .2s;
 }
 .portfolio-root[data-theme] .studio-service-search:focus-within { border-color:var(--signal); box-shadow:0 0 0 3px color-mix(in srgb,var(--signal) 20%,transparent); }
-.studio-service-search input { width:clamp(120px,18vw,230px); color:var(--paper); }
+.portfolio-root[data-theme] .studio-service-search input {
+  width:clamp(120px,18vw,230px); min-height:0; padding:0; border:0 !important; border-radius:0;
+  outline:0 !important; outline-offset:0; box-shadow:none !important;
+  background:transparent !important; color:var(--paper); appearance:none; -webkit-appearance:none;
+}
+.portfolio-root[data-theme] .studio-service-search input:focus,
+.portfolio-root[data-theme] .studio-service-search input:focus-visible {
+  border:0 !important; outline:0 !important; outline-offset:0; box-shadow:none !important;
+}
 .studio-service-search input::placeholder { color:var(--muted); }
 .capability-workspace { display:grid; grid-template-columns:minmax(200px,.75fr) minmax(0,1.5fr); gap:clamp(16px,3vw,40px); align-items:start; }
 .capability-options { display:grid; gap:8px; }
