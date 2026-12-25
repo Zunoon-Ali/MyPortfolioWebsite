@@ -3,11 +3,11 @@ export interface VisualSettings {
   typography: 'modern' | 'system' | 'editorial';
   motion: 'cinematic' | 'subtle' | 'off';
   intro: boolean;
-  cardsPerRow: 2 | 3 | 4;
+  cardsPerRow: 2 | 3;
 }
 
 export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
-  palette: 'volt', typography: 'modern', motion: 'cinematic', intro: true, cardsPerRow: 4,
+  palette: 'volt', typography: 'modern', motion: 'cinematic', intro: true, cardsPerRow: 3,
 };
 
 export function normalizeVisualSettings(value: unknown): VisualSettings {
@@ -17,6 +17,6 @@ export function normalizeVisualSettings(value: unknown): VisualSettings {
     typography: item.typography === 'system' || item.typography === 'editorial' || item.typography === 'modern' ? item.typography : 'modern',
     motion: item.motion === 'subtle' || item.motion === 'off' || item.motion === 'cinematic' ? item.motion : 'cinematic',
     intro: typeof item.intro === 'boolean' ? item.intro : true,
-    cardsPerRow: item.cardsPerRow === 2 || item.cardsPerRow === 3 || item.cardsPerRow === 4 ? item.cardsPerRow : 4,
+    cardsPerRow: item.cardsPerRow === 2 || item.cardsPerRow === 3 ? item.cardsPerRow : 3,
   };
 }

@@ -56,7 +56,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         </div>
 
         <div className="mini-project-list">
-          {otherProjects.slice(0, 4).map((item, index) => (
+          {otherProjects.slice(0, 3).map((item, index) => (
             <article key={item.title} className="mini-project-card">
               <ProjectMedia image={item.image} video={item.video} title={item.title} />
               <ProjectSymbol title={item.title} />

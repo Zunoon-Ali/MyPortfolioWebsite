@@ -36,7 +36,7 @@ export function scrollToPosition(destination: number) {
 
 export function scrollToPreviousSection() {
   if (typeof window === 'undefined') return;
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('.portfolio-section-shell, .portfolio-footer'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.portfolio-section-shell, .portfolio-footer, .project-archive-main'));
   if (!sections.length) return scrollToPosition(0);
   const current = window.scrollY + 120;
   const previous = [...sections].reverse().find((section) => section.offsetTop < current - 140);
