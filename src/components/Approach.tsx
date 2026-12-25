@@ -6,7 +6,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEP_COLORS = ['#d88948', '#9ccde0', '#702d40', '#f1ede5'];
+const STEP_COLORS = ['#657ecb'];
 const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
 
 export const Approach: React.FC<{ template?: string }> = ({ template = 'approach-timeline' }) => {

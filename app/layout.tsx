@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: '#21090d', colorScheme: 'dark light' };
+export const viewport: Viewport = { themeColor: '#101722', colorScheme: 'dark light' };
 
 const jsonLd = {
   '@context': 'https://schema.org',

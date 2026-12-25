@@ -12,61 +12,64 @@ export const Hero = ({ loadingComplete = true }: { loadingComplete?: boolean }) 
     const element = root.current;
     if (!element || !loadingComplete || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const context = gsap.context(() => {
-      gsap.from('.studio-wordmark', { y: 30, opacity: 0, duration: .8, ease: 'power3.out' });
-      gsap.from('.studio-portrait', { y: 35, opacity: 0, scale: 1.025, duration: 1, ease: 'power3.out', delay: .08 });
-      gsap.from('.studio-reveal', { y: 14, opacity: 0, duration: .65, stagger: .08, ease: 'power2.out', delay: .15 });
+      gsap.from('.portrait-hero-copy > *', { y: 16, opacity: 0, duration: .65, stagger: .075, ease: 'power2.out' });
+      gsap.from('.portrait-hero-figure', { y: 20, opacity: 0, duration: .9, ease: 'power2.out' });
     }, element);
-    const portrait = element.querySelector<HTMLElement>('.studio-portrait');
-    if (!portrait || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => context.revert();
-    const moveX = gsap.quickTo(portrait, 'x', { duration: .65, ease: 'power2.out' });
-    const moveY = gsap.quickTo(portrait, 'y', { duration: .65, ease: 'power2.out' });
+    const stage = element.querySelector<HTMLElement>('.portrait-hero-stage');
+    const halo = element.querySelector<HTMLElement>('.portrait-hero-halo');
+    if (!stage || !halo || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => context.revert();
+    const x = gsap.quickTo(halo, 'x', { duration: .8, ease: 'power2.out' });
+    const y = gsap.quickTo(halo, 'y', { duration: .8, ease: 'power2.out' });
     const move = (event: MouseEvent) => {
-      const rect = element.getBoundingClientRect();
-      moveX(((event.clientX - rect.left) / rect.width - .5) * 18);
-      moveY(((event.clientY - rect.top) / rect.height - .5) * 10);
+      const rect = stage.getBoundingClientRect();
+      x(((event.clientX - rect.left) / rect.width - .5) * 22);
+      y(((event.clientY - rect.top) / rect.height - .5) * 16);
     };
-    const reset = () => { moveX(0); moveY(0); };
-    element.addEventListener('mousemove', move);
-    element.addEventListener('mouseleave', reset);
-    return () => { element.removeEventListener('mousemove', move); element.removeEventListener('mouseleave', reset); context.revert(); };
+    const reset = () => { x(0); y(0); };
+    stage.addEventListener('mousemove', move);
+    stage.addEventListener('mouseleave', reset);
+    return () => {
+      stage.removeEventListener('mousemove', move);
+      stage.removeEventListener('mouseleave', reset);
+      x.tween.kill();
+      y.tween.kill();
+      context.revert();
+    };
   }, [loadingComplete]);
 
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  });
+
   return (
-    <section id="top" ref={root} className="studio-hero">
-      <div className="studio-hero-grid" aria-hidden="true" />
-      <div className="studio-hero-inner">
-        <div className="studio-hero-top studio-reveal">
-          <span>Independent developer</span><span>{personalInfo.location}</span>
-        </div>
-        <div className="studio-stage">
-          <div className="studio-wordmark" aria-hidden="true">ZUNOON</div>
-          <div className="studio-portrait">
-            <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 700px) 75vw, 40vw" />
+    <section id="top" ref={root} className="portrait-hero">
+      <div className="portrait-hero-inner">
+        <div className="portrait-hero-copy">
+          <p className="portrait-hero-status"><span />{personalInfo.availability}</p>
+          <h1>Software built<br />for <em>real work.</em></h1>
+          <p className="portrait-hero-intro">I’m {personalInfo.name}, a {personalInfo.shortRole.toLowerCase()} based in {personalInfo.location}. I build thoughtful web products, business systems and automation.</p>
+          <div className="portrait-hero-actions">
+            <button type="button" onClick={() => go('systems-showcase')}>Explore selected work <FiArrowDownRight /></button>
+            <button type="button" onClick={() => go('contact')}>Let’s talk <FiArrowUpRight /></button>
           </div>
-          <span className="studio-stage-index" aria-hidden="true">01 / 01</span>
-        </div>
-        <div className="studio-hero-bottom">
-          <div className="studio-hero-copy studio-reveal">
-            <p className="studio-eyebrow"><span className="studio-status" /> {personalInfo.availability}</p>
-            <h1>Digital products,<br /><em>built with purpose.</em></h1>
-            <p>{personalInfo.statement}</p>
-            <div className="studio-actions">
-              <button type="button" onClick={() => go('systems-showcase')}>Explore work <FiArrowDownRight /></button>
-              <button type="button" onClick={() => go('contact')}>Let’s talk <FiArrowUpRight /></button>
-            </div>
-          </div>
-          <div className="studio-hero-credit studio-reveal">
-            <span>01 / Introduction</span>
-            <strong>{personalInfo.name}</strong>
-            <span>{personalInfo.shortRole}</span>
-            <span className="studio-stack">{techStack.slice(0, 3).map((item) => item.name).join(' / ')}</span>
+          <div className="portrait-hero-tools">
+            <span>{techStack.slice(0, 3).map((item) => item.name).join(' · ')}</span>
             <a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf">Download résumé <FiArrowUpRight /></a>
+          </div>
+        </div>
+        <div className="portrait-hero-stage">
+          <div className="portrait-hero-halo" aria-hidden="true" />
+          <div className="portrait-hero-rings" aria-hidden="true" />
+          <div className="portrait-hero-figure">
+            <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 800px) 75vw, 40vw" />
+          </div>
+          <div className="portrait-hero-caption">
+            <span><strong>{personalInfo.name}</strong><small>{personalInfo.shortRole}</small></span>
+            <span>{personalInfo.location}</span>
           </div>
         </div>
       </div>
     </section>
   );
 };
-
 export default Hero;

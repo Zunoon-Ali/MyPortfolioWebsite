@@ -7,10 +7,10 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 gsap.registerPlugin(ScrollTrigger);
 
 const CAP_COLORS: Record<string, { border: string; bg: string; text: string }> = {
-  'architecture': { border: '#d88948', bg: 'rgba(216,137,72,0.08)', text: '#e6a66e' },
-  'apis': { border: '#9ccde0', bg: 'rgba(156,205,224,0.08)', text: '#9ccde0' },
-  'frontend': { border: '#f1ede5', bg: 'rgba(241,237,229,0.07)', text: '#f1ede5' },
-  'data': { border: '#702d40', bg: 'rgba(112,45,64,0.14)', text: '#d88da0' },
+  architecture: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
+  apis: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
+  frontend: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
+  data: { border: '#657ecb', bg: 'rgba(116,141,232,.10)', text: '#aebfff' },
 };
 
 const CAP_ICONS = [FiCpu, FiServer, FiLayers, FiDatabase];
