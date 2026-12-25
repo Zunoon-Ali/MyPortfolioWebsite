@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePortfolioContent } from './PortfolioContentProvider';
@@ -7,6 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const TechStack: React.FC = () => {
   const { techStack: TECH_STACK } = usePortfolioContent();
+  const [category, setCategory] = useState('All tools');
+  const categories = ['All tools', ...Array.from(new Set(TECH_STACK.map((item) => item.category)))];
+  const visible = category === 'All tools' ? TECH_STACK : TECH_STACK.filter((item) => item.category === category);
   const sectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -77,6 +80,10 @@ export const TechStack: React.FC = () => {
 
         card.addEventListener('mousemove', onMouseMove);
         card.addEventListener('mouseleave', onMouseLeave);
+        cleanups.push(() => {
+          card.removeEventListener('mousemove', onMouseMove);
+          card.removeEventListener('mouseleave', onMouseLeave);
+        });
       });
     }, sectionRef);
 
@@ -84,10 +91,10 @@ export const TechStack: React.FC = () => {
       cleanups.forEach((cleanup) => cleanup());
       ctx.revert();
     };
-  }, [TECH_STACK]);
+  }, [TECH_STACK, category]);
 
   return (
-    <section id="stack" ref={sectionRef} className="section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]">
+    <section id="stack" ref={sectionRef} className="section stack-studio">
       <div className="container">
         {/* Section Heading with GSAP animation */}
         <div className="section-header-inline gsap-stack-title mb-xl">
@@ -102,13 +109,17 @@ export const TechStack: React.FC = () => {
         </div>
 
         {/* 3D Interactive Tech Stack Cards */}
-        <div className="grid-auto">
-          {TECH_STACK.map((item) => (
+        <div className="stack-filters" aria-label="Filter technologies">
+          {categories.map((name) => <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+        </div>
+        <div className="stack-grid">
+          {visible.map((item, index) => (
             <div
               key={item.name}
               className="card card-inner gsap-tech-card flex flex-col justify-between bg-[var(--clr-bg-card)] transition-shadow"
             >
               <div>
+                <span className="stack-card-index">{String(index + 1).padStart(2, '0')}</span>
                 <div className="flex items-center justify-between mb-xs">
                   <span className="mono text-xs text-[var(--clr-accent-2)]">{item.category}</span>
                   <span className="badge badge-accent">{item.badge}</span>

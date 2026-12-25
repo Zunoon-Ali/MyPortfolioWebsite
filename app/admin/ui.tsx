@@ -72,6 +72,7 @@ const displayValue = (section: string, item: Content, key: string) => section ==
   : splitText(item[key]);
 
 export default function AdminEditor() {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [otp, setOtp] = useState(''); const [newPassword, setNewPassword] = useState('');
@@ -82,6 +83,17 @@ export default function AdminEditor() {
   const [mediaAlt, setMediaAlt] = useState('');
   const selected = SECTIONS.find((item) => item.id === section)!;
   const items = useMemo(() => Array.isArray(content[selected.key]) ? content[selected.key] : [], [content, selected.key]);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('zunoon-theme');
+    if (saved === 'light' || saved === 'dark') setTheme(saved);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    window.localStorage.setItem('zunoon-theme', next);
+    setTheme(next);
+  };
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -185,8 +197,8 @@ export default function AdminEditor() {
   };
   const setMediaField = (name: string, value: string, index: number) => setContent((current) => ({ ...current, mediaAssets: current.mediaAssets.map((asset: Content, position: number) => position === index ? { ...asset, [name]: value } : asset) }));
 
-  return <main className="editorial-page admin-page" data-authenticated={authenticated}>
-    <div className="admin-topline"><a href="/" className="back-link">← Portfolio</a><span className="label">Private content studio</span></div>
+  return <main className="editorial-page admin-page" data-authenticated={authenticated} data-theme={theme}>
+    <div className="admin-topline"><a href="/" className="back-link">← Portfolio</a><span className="label">Private content studio</span><button type="button" className="admin-theme-toggle" onClick={toggleTheme} aria-label="Toggle dashboard color theme">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</button></div>
     <div className="admin-heading"><div><p className="label">ZUNOON ALI / CONTENT MANAGEMENT</p><h1>Portfolio <span>CMS.</span></h1></div><p>Manage the content visitors see on your portfolio. Changes are saved to the site database.</p></div>
     {!authenticated ? <section className="admin-auth-panel"><div><p className="label">SECURE ACCESS</p><h2>{mode === 'login' ? 'Welcome back.' : mode === 'otp' ? 'Verify it’s you.' : mode === 'forgot' ? 'Reset your password.' : 'Choose a new password.'}</h2><p>Sign in to edit projects, profile details, experience and journal posts.</p></div>
       <div className="admin-auth-controls">

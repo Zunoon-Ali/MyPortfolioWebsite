@@ -22,7 +22,7 @@ const baseMetadata: Metadata = {
   },
   openGraph: { title: 'Zunoon Ali® — Full Stack Software Developer', description: 'Digital products and business software built with care.', type: 'website', locale: 'en_US', images: [{ url: '/assets/zunoon-hero.png', width: 1024, height: 1536, alt: 'Zunoon Ali, Full Stack Software Developer' }] },
   twitter: { card: 'summary_large_image', title: 'Zunoon Ali® — Full Stack Software Developer', description: 'Digital products and business software built with care.', images: ['/assets/zunoon-hero.png'] },
-  icons: { icon: '/brand-mark.svg' },
+  icons: { icon: '/zunoon-icon.png' },
   manifest: '/manifest.webmanifest',
 };
 
