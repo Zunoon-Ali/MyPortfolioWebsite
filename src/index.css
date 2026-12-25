@@ -3447,6 +3447,10 @@ a {
 .admin-auth-controls { display:grid; gap:14px; align-content:start; }
 .admin-auth-controls label,.admin-field { display:grid; gap:8px; color:var(--clr-txt-secondary); font-size:12px; letter-spacing:.04em; }
 .admin-auth-controls input,.admin-field input,.admin-field textarea,.admin-field select { width:100%; min-width:0; min-height:46px; padding:12px 14px; border:1px solid var(--clr-border-2); border-radius:10px; color:var(--clr-txt-primary); background:var(--clr-bg); outline:none; font:500 14px/1.55 var(--font-sans); letter-spacing:0; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+.admin-password-field { position:relative; display:flex; align-items:center; min-width:0; }
+.admin-password-field input { padding-right:66px !important; }
+.admin-password-toggle { position:absolute; right:8px; padding:7px 9px; border:0; border-radius:7px; color:var(--clr-accent-2); background:transparent; font-size:12px; cursor:pointer; }
+.admin-password-toggle:hover { background:color-mix(in srgb,var(--clr-accent-2) 12%,transparent); }
 .admin-auth-controls input:focus,.admin-field :is(input,textarea,select):focus { border-color:var(--clr-accent-2); box-shadow:0 0 0 3px color-mix(in srgb,var(--clr-accent-2) 16%,transparent); }
 .admin-auth-controls .btn { min-height:46px; }
 .admin-text-button { justify-self:start; color:var(--clr-accent-2); background:none; border:0; cursor:pointer; padding:6px 0; }
