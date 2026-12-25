@@ -5,45 +5,9 @@ import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioStore } from '../store/portfolioStore';
 import type { FeaturedProject } from '../types/portfolio';
 import { usePortfolioContent } from './PortfolioContentProvider';
+import { ProjectMedia, ProjectSymbol, safeMediaUrl } from './ProjectMedia';
 
 gsap.registerPlugin(ScrollTrigger);
-
-function ProjectArtwork({ project }: { project: FeaturedProject }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const blueprint = /3d|blueprint|visualization/i.test(project.category + ' ' + project.title);
-  const commerce = /commerce|storefront|printgraphi/i.test(project.category + ' ' + project.title);
-  return (
-    <div className="work-art" data-project={project.id}>
-      {project.coverImage && !imageFailed
-        ? <img src={project.coverImage} alt={project.title + ' interface'} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />
-        : <>
-          <div className="work-art-grid" aria-hidden="true" />
-          <div className="work-interface" aria-hidden="true">
-            <div className="work-interface-bar"><span><i /><i /><i /></span><small>Product workspace</small></div>
-            <div className="work-interface-body">
-              <div className="work-interface-nav"><b>ZA</b><i /><i /><i /><i /></div>
-              <div className="work-interface-main">
-                <small>Overview</small><strong>{project.title}</strong>
-                {blueprint ? <div className="work-interface-blueprint">
-                  <svg viewBox="0 0 240 110" fill="none">
-                    <path d="M30 69 120 25 210 69 120 105Z M30 69V38L120 3 210 38V69 M30 38l90 44 90-44 M120 82v23 M120 3v79 M60 54l90-43 M90 68l90-43 M60 24l90 44 M90 12l90 43" />
-                  </svg>
-                </div> : commerce ? <div className="work-interface-products">
-                  <i /><i /><i />
-                </div> : <>
-                  <div className="work-interface-metrics"><i /><i /><i /></div>
-                  <div className="work-interface-chart"><svg viewBox="0 0 240 70" preserveAspectRatio="none"><path d="M0 58 L24 48 L48 53 L72 31 L96 39 L120 23 L144 30 L168 12 L192 20 L216 9 L240 4 L240 70 L0 70 Z" /><polyline points="0,58 24,48 48,53 72,31 96,39 120,23 144,30 168,12 192,20 216,9 240,4" /></svg></div>
-                </>}
-                <div className="work-interface-rows">{project.keyFeatures.slice(0, 2).map((feature) => <span key={feature}>{feature}</span>)}</div>
-              </div>
-            </div>
-          </div>
-          <div className="work-art-label"><span>Interface concept</span><strong>{project.category}</strong></div>
-        </>}
-      <span className="work-art-number" aria-hidden="true">{project.number}</span>
-    </div>
-  );
-}
 
 export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { template?: string }) {
   const { featuredProjects: projects } = usePortfolioContent();
@@ -116,14 +80,18 @@ export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { templ
       <div className="work-reel-viewport" ref={viewport} tabIndex={0} role="region" aria-label="Featured project carousel">
         <div className="work-reel-track">
           {projects.map((project) => <article className="work-reel-card" key={project.id}>
-            <ProjectArtwork project={project} />
+            <ProjectMedia image={project.coverImage} video={project.coverVideo} title={project.title} />
             <div className="work-reel-copy">
+              <ProjectSymbol category={project.category} title={project.title} />
               <p className="studio-kicker">{project.category}</p>
               <h3>{project.title}</h3>
               <p className="work-reel-subtitle">{project.subtitle}</p>
-              <p>{project.clientProblem}</p>
               <div className="work-reel-tech">{project.techStack.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
-              <button type="button" onClick={() => openProject(project)}>View case study <FiArrowUpRight /></button>
+              <div className="project-actions">
+                <button type="button" onClick={() => openProject(project)}>Case study <FiArrowUpRight /></button>
+                {safeMediaUrl(project.liveUrl) && <a href={safeMediaUrl(project.liveUrl)} target="_blank" rel="noopener noreferrer">Live site <FiArrowUpRight /></a>}
+                {safeMediaUrl(project.githubUrl) && <a href={safeMediaUrl(project.githubUrl)} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a>}
+              </div>
             </div>
           </article>)}
         </div>

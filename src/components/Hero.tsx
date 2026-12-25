@@ -22,10 +22,10 @@ export function Hero({ theme = 'dark', onToggleTheme }: { theme?: 'dark' | 'ligh
     const element = root.current;
     if (!element || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 800px), (pointer: coarse)').matches) return;
     const ctx = gsap.context(() => {
-      const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      timeline.from('.hero-back-name', { y: 25, opacity: 0, duration: .95 })
-        .from('.hero-center-image', { y: 32, opacity: 0, duration: 1 }, '-=.7')
-        .from('.hero-enter', { y: 14, opacity: 0, duration: .55, stagger: .065 }, '-=.55');
+      const timeline = gsap.timeline({ delay: .45, defaults: { ease: 'power3.out' } });
+      timeline.from('.hero-back-name', { clipPath: 'inset(0 100% 0 0)', y: 18, duration: 1.1 })
+        .from('.hero-center-image', { y: 32, opacity: .35, duration: .95 }, '-=.75')
+        .from('.hero-enter', { y: 14, opacity: .65, duration: .65, stagger: .075 }, '-=.55');
     }, element);
     return () => ctx.revert();
   }, []);

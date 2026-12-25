@@ -23,6 +23,7 @@ import { FAQ } from './components/FAQ';
 import { Testimonials } from './components/Testimonials';
 import { BackToTop } from './components/BackToTop';
 import { Credentials } from './components/Credentials';
+import { Loader } from './components/Loader';
 import { DEFAULT_SECTION_SETTINGS, type PortfolioSection } from './data/sectionRegistry';
 import { usePortfolioContent } from './components/PortfolioContentProvider';
 
@@ -54,6 +55,7 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const headings = document.querySelectorAll<HTMLElement>('.portfolio-root .heading-lg:not(.gsap-intro-text), .portfolio-root .studio-section-heading h2, .portfolio-root .contact-heading h2, .portfolio-root .footer-editorial-top h2');
     const details = document.querySelectorAll<HTMLElement>('.studio-principles article, .studio-service-detail, .credential-card');
+    const cards = document.querySelectorAll<HTMLElement>('.work-reel-copy, .capability-detail, .faq-item, .contact-form-panel');
     const animations: gsap.core.Tween[] = [];
     const entrances: Animation[] = [];
     const observer = new IntersectionObserver((entries) => {
@@ -62,6 +64,12 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
         const heading = entry.target as HTMLElement;
         observer.unobserve(heading);
         if (heading.closest('[data-animation="none"]')) return;
+        if (heading.matches('.work-reel-copy, .capability-detail, .faq-item, .contact-form-panel')) {
+          animations.push(gsap.fromTo(heading, { y: 12, opacity: .82 }, {
+            y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity',
+          }));
+          return;
+        }
         if (heading.matches('.studio-principles article, .studio-service-detail, .credential-card')) {
           entrances.push(heading.animate(
             [{ opacity: .75, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
@@ -74,9 +82,11 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
     }, { threshold: .15 });
     headings.forEach((heading) => observer.observe(heading));
     details.forEach((detail) => observer.observe(detail));
+    cards.forEach((card) => observer.observe(card));
     return () => { observer.disconnect(); animations.forEach((animation) => animation.revert()); entrances.forEach((animation) => animation.cancel()); };
   }, [sectionSettings]);
   return <div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
+    <Loader />
     <Navbar theme={theme} onToggleTheme={onToggleTheme} />
     <main id="main-content">
       {sectionSettings.filter((section) => section.visible && section.id !== 'footer' && section.id !== 'journal').map((section) => (

@@ -35,12 +35,14 @@ export async function POST(request: Request) {
     const file = form.get('file');
     const alt = String(form.get('alt') ?? '').trim().slice(0, 240);
     if (!(file instanceof File)) return NextResponse.json({ error: 'Choose a file to upload.' }, { status: 400 });
-    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) return NextResponse.json({ error: 'Use a JPEG, PNG, WebP, or PDF file.' }, { status: 415 });
-    const maxSize = file.type === 'application/pdf' ? 20 * 1024 * 1024 : 8 * 1024 * 1024;
-    if (file.size > maxSize) return NextResponse.json({ error: file.type === 'application/pdf' ? 'PDF files must be 20 MB or smaller.' : 'Images must be 8 MB or smaller.' }, { status: 413 });
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'video/mp4', 'video/webm'].includes(file.type)) return NextResponse.json({ error: 'Use a JPEG, PNG, WebP, PDF, MP4 or WebM file.' }, { status: 415 });
+    const maxSize = (file.type.startsWith('video/') ? 4 : file.type === 'application/pdf' ? 20 : 8) * 1024 * 1024;
+    if (file.size > maxSize) return NextResponse.json({ error: 'This file exceeds the upload limit. Use a hosted HTTPS URL for larger media.' }, { status: 413 });
     const bytes = Buffer.from(await file.arrayBuffer());
     const signature = bytes.subarray(0, 12);
-    const validSignature = file.type === 'application/pdf' ? signature.subarray(0, 5).toString() === '%PDF-'
+    const validSignature = file.type === 'video/mp4' ? signature.subarray(4, 8).toString() === 'ftyp'
+      : file.type === 'video/webm' ? signature.subarray(0, 4).toString('hex') === '1a45dfa3'
+      : file.type === 'application/pdf' ? signature.subarray(0, 5).toString() === '%PDF-'
       : file.type === 'image/png' ? signature.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
       : file.type === 'image/jpeg' ? signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff
         : signature.subarray(0, 4).toString() === 'RIFF' && signature.subarray(8, 12).toString() === 'WEBP';

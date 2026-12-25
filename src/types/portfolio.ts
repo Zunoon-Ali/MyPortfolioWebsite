@@ -35,6 +35,7 @@ export interface FeaturedProject {
   githubUrl: string;
   badge: string;
   coverImage?: string | null;
+  coverVideo?: string | null;
   gallery?: string[];
   featured?: boolean;
   displayOrder?: number;
@@ -84,6 +85,8 @@ export interface OtherProject {
   tech: string[];
   link: string;
   image?: string;
+  video?: string;
+  githubUrl?: string;
 }
 
 export interface CredentialRecord {

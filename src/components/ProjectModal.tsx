@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioStore } from '../store/portfolioStore';
+import { ProjectMedia } from './ProjectMedia';
 
 function publicImageUrl(value: string) {
   if (value.startsWith('//')) return undefined;
@@ -73,6 +74,7 @@ export const ProjectModal: React.FC = () => {
 
         {/* Body */}
         <div className="modal-body">
+          {(selectedProject.coverImage || selectedProject.coverVideo) && <ProjectMedia image={selectedProject.coverImage} video={selectedProject.coverVideo} title={selectedProject.title} controls />}
           {/* Problem & Solution */}
           <div className="grid-2">
             <div className="card card-inner">
