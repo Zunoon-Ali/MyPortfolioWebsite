@@ -39,7 +39,7 @@ export const DEFAULT_SECTION_SETTINGS: PortfolioSection[] = SECTION_REGISTRY.map
   label: section.label,
   template: section.templates[0].id,
   background: section.background,
-  accent: '#D88948',
+  accent: '#D2F36B',
   visible: true,
   displayOrder,
   animationPreset: 'reveal',

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
-import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDownRight, FiArrowUpRight, FiMapPin } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 
 export const Hero = ({ loadingComplete = true }: { loadingComplete?: boolean }) => {
@@ -12,28 +12,27 @@ export const Hero = ({ loadingComplete = true }: { loadingComplete?: boolean }) 
     const element = root.current;
     if (!element || !loadingComplete || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const context = gsap.context(() => {
-      gsap.from('.portrait-hero-copy > *', { y: 16, opacity: 0, duration: .65, stagger: .075, ease: 'power2.out' });
-      gsap.from('.portrait-hero-figure', { y: 20, opacity: 0, duration: .9, ease: 'power2.out' });
+      gsap.from('.hero-line > span', { yPercent: 100, duration: .85, stagger: .1, ease: 'power3.out', clearProps: 'transform' });
+      gsap.from('.hero-detail', { y: 14, opacity: 0, duration: .6, stagger: .07, delay: .18, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.from('.hero-art-portrait', { y: 24, opacity: 0, duration: .9, delay: .08, ease: 'power3.out', clearProps: 'transform,opacity' });
     }, element);
-    const stage = element.querySelector<HTMLElement>('.portrait-hero-stage');
-    const halo = element.querySelector<HTMLElement>('.portrait-hero-halo');
-    if (!stage || !halo || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => context.revert();
-    const x = gsap.quickTo(halo, 'x', { duration: .8, ease: 'power2.out' });
-    const y = gsap.quickTo(halo, 'y', { duration: .8, ease: 'power2.out' });
+    const art = element.querySelector<HTMLElement>('.hero-art');
+    const grid = element.querySelector<HTMLElement>('.hero-art-orbit');
+    if (!art || !grid || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => context.revert();
+    const x = gsap.quickTo(grid, 'x', { duration: .7, ease: 'power2.out' });
+    const y = gsap.quickTo(grid, 'y', { duration: .7, ease: 'power2.out' });
     const move = (event: MouseEvent) => {
-      const rect = stage.getBoundingClientRect();
-      x(((event.clientX - rect.left) / rect.width - .5) * 22);
-      y(((event.clientY - rect.top) / rect.height - .5) * 16);
+      const rect = art.getBoundingClientRect();
+      x(((event.clientX - rect.left) / rect.width - .5) * 24);
+      y(((event.clientY - rect.top) / rect.height - .5) * 20);
     };
     const reset = () => { x(0); y(0); };
-    stage.addEventListener('mousemove', move);
-    stage.addEventListener('mouseleave', reset);
+    art.addEventListener('mousemove', move);
+    art.addEventListener('mouseleave', reset);
     return () => {
-      stage.removeEventListener('mousemove', move);
-      stage.removeEventListener('mouseleave', reset);
-      x.tween.kill();
-      y.tween.kill();
-      context.revert();
+      art.removeEventListener('mousemove', move);
+      art.removeEventListener('mouseleave', reset);
+      x.tween.kill(); y.tween.kill(); context.revert();
     };
   }, [loadingComplete]);
 
@@ -42,32 +41,37 @@ export const Hero = ({ loadingComplete = true }: { loadingComplete?: boolean }) 
   });
 
   return (
-    <section id="top" ref={root} className="portrait-hero">
-      <div className="portrait-hero-inner">
-        <div className="portrait-hero-copy">
-          <p className="portrait-hero-status"><span />{personalInfo.availability}</p>
-          <h1>Software built<br />for <em>real work.</em></h1>
-          <p className="portrait-hero-intro">I’m {personalInfo.name}, a {personalInfo.shortRole.toLowerCase()} based in {personalInfo.location}. I build thoughtful web products, business systems and automation.</p>
-          <div className="portrait-hero-actions">
-            <button type="button" onClick={() => go('systems-showcase')}>Explore selected work <FiArrowDownRight /></button>
-            <button type="button" onClick={() => go('contact')}>Let’s talk <FiArrowUpRight /></button>
+    <section id="top" ref={root} className="studio-hero">
+      <div className="studio-hero-layout">
+        <div className="studio-hero-copy">
+          <p className="hero-availability hero-detail"><i />{personalInfo.availability}</p>
+          <div className="hero-title-block">
+            <p className="hero-line hero-line-kicker"><span>Independent developer</span></p>
+            <h1 aria-label={personalInfo.name}>
+              {personalInfo.name.split(' ').map((word, index) => <span className="hero-line" key={index}><span>{word}</span></span>)}
+            </h1>
           </div>
-          <div className="portrait-hero-tools">
-            <span>{techStack.slice(0, 3).map((item) => item.name).join(' · ')}</span>
-            <a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf">Download résumé <FiArrowUpRight /></a>
-          </div>
-        </div>
-        <div className="portrait-hero-stage">
-          <div className="portrait-hero-halo" aria-hidden="true" />
-          <div className="portrait-hero-rings" aria-hidden="true" />
-          <div className="portrait-hero-figure">
-            <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 800px) 75vw, 40vw" />
-          </div>
-          <div className="portrait-hero-caption">
-            <span><strong>{personalInfo.name}</strong><small>{personalInfo.shortRole}</small></span>
-            <span>{personalInfo.location}</span>
+          <p className="hero-role hero-detail">{personalInfo.shortRole}<span> / </span>Digital products &amp; automation</p>
+          <p className="hero-description hero-detail">{personalInfo.statement}</p>
+          <div className="hero-actions hero-detail">
+            <button type="button" className="hero-primary" onClick={() => go('systems-showcase')}>Explore selected work <FiArrowDownRight /></button>
+            <button type="button" className="hero-secondary" onClick={() => go('contact')}>Start a conversation <FiArrowUpRight /></button>
           </div>
         </div>
+        <div className="hero-art" aria-label="Portrait and developer profile">
+          <div className="hero-art-grid" aria-hidden="true" />
+          <div className="hero-art-orbit" aria-hidden="true"><i /><i /><i /></div>
+          <div className="hero-art-portrait">
+            <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 800px) 90vw, 40vw" />
+          </div>
+          <div className="hero-art-top" aria-hidden="true"><span>ZA / Studio</span><span>01</span></div>
+          <div className="hero-art-caption"><span><b>{personalInfo.name}</b><small><FiMapPin /> {personalInfo.location}</small></span><a href="/documents/credentials/muhammad-zunoon-ali-cv.pdf" download="Muhammad-Zunoon-Ali-Resume.pdf">Résumé <FiArrowUpRight /></a></div>
+        </div>
+      </div>
+      <div className="studio-hero-bottom">
+        <span>Portfolio / 2026</span>
+        <div>{techStack.slice(0, 4).map((item) => <span key={item.name}>{item.name}</span>)}</div>
+        <button type="button" onClick={() => go('systems-showcase')}>Scroll to explore <FiArrowDownRight /></button>
       </div>
     </section>
   );

@@ -1,302 +1,125 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioStore } from '../store/portfolioStore';
 import type { FeaturedProject } from '../types/portfolio';
-import { FiArrowRight, FiArrowLeft, FiLayers, FiExternalLink } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
-import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ProjectPreview: React.FC<{ project: FeaturedProject }> = ({ project }) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
+function ProjectArtwork({ project }: { project: FeaturedProject }) {
+  const [imageFailed, setImageFailed] = useState(false);
   return (
-    <div className="studio-project-art" data-project={project.id}>
-      <div className="studio-project-art-grid" aria-hidden="true" />
-      <div className="studio-project-art-type" aria-hidden="true">{project.number}</div>
-      <div className="studio-project-art-label">
-        <span>{project.category}</span>
-        <strong>{project.title}</strong>
-        <div>{project.techStack.slice(0, 3).map((tech) => <small key={tech}>{tech}</small>)}</div>
-      </div>
-      {project.coverImage && <img className={imageLoaded ? 'studio-art-image is-loaded' : 'studio-art-image'} src={project.coverImage} alt={project.title + ' interface'} loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
+    <div className="work-art" data-project={project.id}>
+      {project.coverImage && !imageFailed
+        ? <img src={project.coverImage} alt={project.title + ' interface'} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />
+        : <>
+          <div className="work-art-grid" aria-hidden="true" />
+          <div className="work-interface" aria-hidden="true">
+            <div className="work-interface-bar"><span><i /><i /><i /></span><small>Product workspace</small></div>
+            <div className="work-interface-body">
+              <div className="work-interface-nav"><b>ZA</b><i /><i /><i /><i /></div>
+              <div className="work-interface-main">
+                <small>Overview</small><strong>{project.title}</strong>
+                <div className="work-interface-metrics"><i /><i /><i /></div>
+                <div className="work-interface-chart"><svg viewBox="0 0 240 70" preserveAspectRatio="none"><path d="M0 58 L24 48 L48 53 L72 31 L96 39 L120 23 L144 30 L168 12 L192 20 L216 9 L240 4 L240 70 L0 70 Z" /><polyline points="0,58 24,48 48,53 72,31 96,39 120,23 144,30 168,12 192,20 216,9 240,4" /></svg></div>
+                <div className="work-interface-rows">{project.keyFeatures.slice(0, 2).map((feature) => <span key={feature}>{feature}</span>)}</div>
+              </div>
+            </div>
+          </div>
+          <div className="work-art-label"><span>Interface concept</span><strong>{project.category}</strong></div>
+        </>}
+      <span className="work-art-number" aria-hidden="true">{project.number}</span>
     </div>
   );
-};
+}
 
-export const ProjectsHorizontal: React.FC<{ template?: string }> = ({ template = 'horizontal-showcase' }) => {
-  const { featuredProjects: FEATURED_PROJECTS } = usePortfolioContent();
+export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { template?: string }) {
+  const { featuredProjects: projects } = usePortfolioContent();
   const { openProject } = usePortfolioStore();
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const progressTextRef = useRef<HTMLSpanElement | null>(null);
-  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
-  const [showAll, setShowAll] = useState(false);
-  const visibleProjects = useMemo(() => showAll ? FEATURED_PROJECTS : FEATURED_PROJECTS.slice(0, 4), [FEATURED_PROJECTS, showAll]);
+  const section = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
-    if (!trackRef.current || !sectionRef.current) return;
-    const track = trackRef.current;
-    const section = sectionRef.current;
-    const media = gsap.matchMedia();
-    let lastCardIndex = -1;
-    const cards = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('.gsap-horizontal-card'));
-    const horizontalMode = template === 'horizontal-showcase';
-    const stopMobileReveals = observeMobileProjectCards(section, '.gsap-horizontal-card');
-
-    const updateRailState = () => {
-      const viewport = track.parentElement;
-      if (!viewport) return;
-      const viewportCenter = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
-      let nearestIndex = 0;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
+    const root = section.current;
+    const rail = viewport.current;
+    if (!root || !rail || !projects.length) return;
+    const cards = Array.from(rail.querySelectorAll<HTMLElement>('.work-reel-card'));
+    const distance = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const update = () => {
+      const origin = cards[0]?.offsetLeft ?? 0;
+      let nearest = 0;
+      let best = Infinity;
       cards.forEach((card, index) => {
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - viewportCenter);
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearestIndex = index;
-        }
+        const target = Math.min(distance(), card.offsetLeft - origin);
+        const diff = Math.abs(rail.scrollLeft - target);
+        if (diff < best) { best = diff; nearest = index; }
       });
-
-      if (nearestIndex !== lastCardIndex) {
-        lastCardIndex = nearestIndex;
-        setActiveCardIndex(nearestIndex);
-      }
-
-      const maxScroll = Math.max(1, track.scrollWidth - viewport.clientWidth);
-      const percent = Math.round((viewport.scrollLeft / maxScroll) * 100);
-      if (progressBarRef.current) progressBarRef.current.style.width = `${percent}%`;
-      if (progressTextRef.current) progressTextRef.current.textContent = `${percent}%`;
+      if (rail.scrollLeft >= distance() - 2 && distance() > 0) nearest = cards.length - 1;
+      setActive(nearest);
     };
-
-    const viewport = track.parentElement;
-    viewport?.addEventListener('scroll', updateRailState, { passive: true });
-
-    // The showcase is a core navigation pattern: keep its vertical-to-horizontal
-    // mapping available even when the OS asks for reduced decorative motion.
-    media.add('(min-width: 1024px)', () => {
-      if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
-      const cleanupListeners: Array<() => void> = [];
-
-      if (!horizontalMode) {
-        gsap.fromTo(cards, { y: 38, opacity: 0.35 }, {
-          y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: 'power3.out',
-          scrollTrigger: { trigger: section, start: 'top 72%', toggleActions: 'play none none reverse' },
-        });
-        return () => { scrollTriggerRef.current = null; };
-      }
-
-      cards.forEach((card) => {
-        const onMove = (event: MouseEvent) => {
-          const bounds = card.getBoundingClientRect();
-          gsap.to(card, { rotateY: ((event.clientX - bounds.left) / bounds.width - 0.5) * 4, rotateX: -((event.clientY - bounds.top) / bounds.height - 0.5) * 4, transformPerspective: 900, duration: 0.35, overwrite: 'auto', ease: 'power2.out' });
-        };
-        const onLeave = () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, overwrite: 'auto', ease: 'power2.out' });
-        card.addEventListener('mousemove', onMove);
-        card.addEventListener('mouseleave', onLeave);
-        cleanupListeners.push(() => { card.removeEventListener('mousemove', onMove); card.removeEventListener('mouseleave', onLeave); });
-        const onSpotlight = (event: MouseEvent) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--pointer-x', `${event.clientX - rect.left}px`);
-          card.style.setProperty('--pointer-y', `${event.clientY - rect.top}px`);
-        };
-        card.addEventListener('mousemove', onSpotlight);
-        cleanupListeners.push(() => card.removeEventListener('mousemove', onSpotlight));
+    rail.addEventListener('scroll', update, { passive: true });
+    const media = gsap.matchMedia();
+    media.add('(min-width: 1050px) and (min-height: 740px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      if (!distance()) return;
+      const pin = ScrollTrigger.create({
+        trigger: root, start: 'top top', end: () => '+=' + distance(),
+        pin: true, invalidateOnRefresh: true,
+        onUpdate: (self) => { rail.scrollLeft = self.progress * distance(); }
       });
-
-      gsap.fromTo(track, { x: 0 }, {
-        x: () => -Math.max(0, track.scrollWidth - (viewport?.clientWidth ?? window.innerWidth)),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          pin: true,
-          scrub: 0.8,
-          start: 'top top',
-          end: () => `+=${Math.max(1, track.scrollWidth - (viewport?.clientWidth ?? window.innerWidth))}`,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            scrollTriggerRef.current = self;
-            const nextIndex = Math.min(Math.round(self.progress * (visibleProjects.length - 1)), visibleProjects.length - 1);
-            if (nextIndex !== lastCardIndex) {
-              lastCardIndex = nextIndex;
-              setActiveCardIndex(nextIndex);
-            }
-            const percent = Math.round(self.progress * 100);
-            if (progressBarRef.current) progressBarRef.current.style.width = `${percent}%`;
-            if (progressTextRef.current) progressTextRef.current.textContent = `${percent}%`;
-          },
-          onRefresh: (self) => { scrollTriggerRef.current = self; },
-        },
-      });
-
-      return () => { cleanupListeners.forEach((cleanup) => cleanup()); scrollTriggerRef.current = null; };
+      trigger.current = pin;
+      return () => { trigger.current = null; };
     });
+    update();
+    return () => { rail.removeEventListener('scroll', update); media.revert(); trigger.current = null; };
+  }, [projects]);
 
-    media.add('(max-width: 1023px)', () => {
-      if (horizontalMode || window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
-      gsap.fromTo(cards, { y: 22, opacity: 0.65 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: section, start: 'top 78%', toggleActions: 'play none none reverse' } });
-    });
-
-    return () => {
-      stopMobileReveals();
-      viewport?.removeEventListener('scroll', updateRailState);
-      media.revert();
-      scrollTriggerRef.current = null;
-    };
-  }, [visibleProjects, template]);
-
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return;
-    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(frame);
-  }, [showAll]);
-
-  // Quick arrow navigation
-  const navigateCard = (direction: 'next' | 'prev') => {
-    const track = trackRef.current;
-    if (!track) return;
-    const trigger = scrollTriggerRef.current;
-    if (!trigger) {
-      track.parentElement?.scrollBy({ left: direction === 'next' ? 420 : -420, behavior: 'smooth' });
-      return;
+  const go = (direction: number) => {
+    const rail = viewport.current;
+    if (!rail) return;
+    const cards = Array.from(rail.querySelectorAll<HTMLElement>('.work-reel-card'));
+    const index = Math.max(0, Math.min(cards.length - 1, active + direction));
+    const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const left = Math.min(max, cards[index].offsetLeft - cards[0].offsetLeft);
+    if (trigger.current && max) {
+      const pin = trigger.current;
+      window.scrollTo({ top: pin.start + (pin.end - pin.start) * left / max, behavior: 'smooth' });
+    } else {
+      rail.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
-    const nextIndex = Math.max(0, Math.min(visibleProjects.length - 1, activeCardIndex + (direction === 'next' ? 1 : -1)));
-    const progress = nextIndex / Math.max(1, visibleProjects.length - 1);
-    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * progress, behavior: 'smooth' });
   };
 
+  if (!projects.length) return null;
   return (
-    <section
-      id="systems-showcase"
-      ref={sectionRef}
-      data-template={template}
-      className="horizontal-showcase-section bg-[var(--clr-bg-2)] border-t border-b border-[var(--clr-border)]"
-    >
-      {/* Pinned Section Header */}
-      <div className="container showcase-pinned-header">
-        <div className="flex items-end justify-between flex-wrap gap-md">
-          <div>
-            <div className="label mb-xs">
-              <FiLayers className="text-xs mr-xs" />
-              <span>Selected Work</span>
-            </div>
-            <h2 className="heading-lg">Featured Systems &amp; Products</h2>
-            <p className="body-md max-w-xl mt-xs">
-              Selected builds across business platforms, commerce, and product engineering. Scroll to explore.
-            </p>
-          </div>
-
-          {/* Interactive Navigation Controls & Progress Indicator */}
-          <div className="flex items-center gap-md">
-            <div className="showcase-nav-btns hidden lg:flex items-center gap-xs">
-              <button
-                onClick={() => navigateCard('prev')}
-                className="btn btn-secondary btn-sm p-2"
-                aria-label="Previous System"
-              >
-                <FiArrowLeft className="text-base" />
-              </button>
-              <button
-                onClick={() => navigateCard('next')}
-                className="btn btn-secondary btn-sm p-2"
-                aria-label="Next System"
-              >
-                <FiArrowRight className="text-base" />
-              </button>
-            </div>
-
-            <div className="showcase-progress-wrap hidden lg:flex items-center gap-md">
-              <div className="mono text-xs text-[var(--clr-accent-2)]">
-                SYSTEM 0{Math.min(activeCardIndex + 1, visibleProjects.length)} / 0{visibleProjects.length} (<span ref={progressTextRef}>0%</span>)
-              </div>
-              <div className="showcase-progress-bar-track">
-                <div ref={progressBarRef} className="showcase-progress-bar-fill" />
-              </div>
-            </div>
-          </div>
+    <section id="systems-showcase" ref={section} className="work-reel" data-template={template}>
+      <div className="work-reel-heading">
+        <div><p className="studio-kicker"><i /> Selected work</p><h2>Featured systems<span>.</span></h2></div>
+        <div className="work-reel-controls">
+          <span aria-live="polite">{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+          <button type="button" aria-label="Previous project" onClick={() => go(-1)} disabled={active === 0}><FiArrowLeft /></button>
+          <button type="button" aria-label="Next project" onClick={() => go(1)} disabled={active === projects.length - 1}><FiArrowRight /></button>
         </div>
       </div>
-
-      {/* Horizontal Track Viewport: Cards glide smoothly across screen from right to left */}
-      <div className="showcase-track-viewport" role="region" aria-label="Featured project cards. Scroll horizontally to explore." tabIndex={0}>
-        <div
-          ref={trackRef}
-          className="showcase-track flex flex-col lg:flex-row gap-xl will-change-transform"
-        >
-          {visibleProjects.map((project: FeaturedProject, idx: number) => (
-            <article
-              key={project.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`Open case study: ${project.title}`}
-              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProject(project); } }}
-              className={`showcase-card gsap-horizontal-card glass-card flex flex-col justify-between cursor-pointer ${
-                idx === activeCardIndex ? 'active-showcase-card' : ''
-              }`}
-              onClick={() => openProject(project)}
-            >
-              <ProjectPreview project={project} />
-              <div>
-                {/* Card Header: Number & Category Badge */}
-                <div className="flex items-center justify-between mb-md">
-                  <span className="mono text-base font-bold text-[var(--clr-accent-2)]">
-                    ARCH // {project.number}
-                  </span>
-                  <span className="badge badge-accent">{project.badge}</span>
-                </div>
-
-                {/* Title & Subtitle with spacious typography */}
-                <h3 className="heading-md mb-xs text-white">{project.title}</h3>
-                <p className="mono text-xs text-[var(--clr-accent-2)] mb-md font-medium">
-                  {project.subtitle}
-                </p>
-
-                {/* Problem snippet */}
-                <p className="body-sm text-[var(--clr-txt-secondary)] mb-md leading-relaxed">
-                  {project.clientProblem}
-                </p>
-
-                {/* Key Architecture Highlight */}
-                <div className="showcase-highlight-box mb-md">
-                  <span className="mono text-[11px] text-[var(--clr-accent-2)] uppercase tracking-wider block mb-xs font-semibold">
-                    Core Technical Architecture
-                  </span>
-                  <p className="body-sm text-[var(--clr-txt-primary)] m-0">
-                    {project.architectureHighlight}
-                  </p>
-                </div>
-              </div>
-
-              {/* Card Footer: Tech Stack Chips & CTA */}
-              <div>
-                <div className="flex flex-wrap gap-xs mb-md">
-                  {project.techStack.map((tech) => (
-                    <span key={tech} className="project-tech-tag">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between pt-sm border-t border-[var(--clr-border)]">
-                  <span className="mono text-xs text-[var(--clr-accent-2)] font-semibold flex items-center gap-xs">
-                    <span>Inspect Case Study</span>
-                    <FiArrowRight className="text-sm" />
-                  </span>
-                  <span className="mono text-xs text-muted">SYSTEM // 0{idx + 1}</span>
-                </div>
-              </div>
-            </article>
-          ))}
+      <div className="work-reel-viewport" ref={viewport} tabIndex={0} role="region" aria-label="Featured project carousel">
+        <div className="work-reel-track">
+          {projects.map((project) => <article className="work-reel-card" key={project.id}>
+            <ProjectArtwork project={project} />
+            <div className="work-reel-copy">
+              <p className="studio-kicker">{project.category}</p>
+              <h3>{project.title}</h3>
+              <p className="work-reel-subtitle">{project.subtitle}</p>
+              <p>{project.clientProblem}</p>
+              <div className="work-reel-tech">{project.techStack.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
+              <button type="button" onClick={() => openProject(project)}>View case study <FiArrowUpRight /></button>
+            </div>
+          </article>)}
         </div>
       </div>
-      {FEATURED_PROJECTS.length > 4 && <div className="showcase-more-row"><span className="showcase-more-count">{showAll ? `Showing all ${FEATURED_PROJECTS.length} projects` : `${FEATURED_PROJECTS.length - 4} more projects available`}</span><button type="button" className="showcase-more-button" onClick={() => { setShowAll((value) => !value); setActiveCardIndex(0); }}>{showAll ? 'Show fewer projects' : 'Show more projects'} <FiArrowRight /></button></div>}
+      <p className="work-reel-hint">Explore the collection <FiArrowRight /></p>
     </section>
   );
-};
-
+}
 export default ProjectsHorizontal;

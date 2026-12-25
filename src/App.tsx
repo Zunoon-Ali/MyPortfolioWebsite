@@ -50,6 +50,22 @@ const renderSection = (section: PortfolioSection) => {
 const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
   const { sections } = usePortfolioContent();
   const sectionSettings = sections?.length ? sections : DEFAULT_SECTION_SETTINGS;
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const headings = document.querySelectorAll<HTMLElement>('.portfolio-root .heading-lg:not(.gsap-intro-text), .portfolio-root .studio-section-heading h2, .portfolio-root .contact-heading h2, .portfolio-root .footer-editorial-top h2');
+    const animations: gsap.core.Tween[] = [];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const heading = entry.target as HTMLElement;
+        observer.unobserve(heading);
+        if (heading.closest('[data-animation="none"]')) return;
+        animations.push(gsap.fromTo(heading, { y: 18, opacity: .65 }, { y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity' }));
+      });
+    }, { threshold: .15 });
+    headings.forEach((heading) => observer.observe(heading));
+    return () => { observer.disconnect(); animations.forEach((animation) => animation.revert()); };
+  }, [sectionSettings]);
   return <div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
     <Navbar theme={theme} onToggleTheme={onToggleTheme} />
     <main id="main-content">
@@ -60,7 +76,7 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
           data-cms-section={section.id}
           data-background={section.background}
           data-animation={section.animationPreset}
-          style={{ '--cms-accent': section.accent } as React.CSSProperties}
+          style={{ '--cms-accent': section.accent?.toLowerCase() === '#d88948' ? '#d2f36b' : section.accent } as React.CSSProperties}
         >
           {renderSection(section)}
         </div>

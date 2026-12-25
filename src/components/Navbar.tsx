@@ -53,10 +53,10 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
         setScrolled(currentY > 20);
 
 
-        const scrollPos = currentY + 200;
+        const scrollPos = 200;
         for (let i = links.length - 1; i >= 0; i--) {
           const el = document.getElementById(links[i].id);
-          if (el && el.offsetTop <= scrollPos) {
+          if (el && el.getBoundingClientRect().top <= scrollPos) {
             setActiveSection(links[i].id);
             break;
           }
@@ -102,7 +102,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
               <span className="nav-logo-status-dot glow-dot" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="nav-logo-name">Zunoon Ali</span>
+              <span className="nav-logo-name">{personalInfo.name}</span>
               <span className="nav-logo-role">{personalInfo.shortRole}</span>
             </div>
           </button>

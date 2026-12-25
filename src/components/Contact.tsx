@@ -14,14 +14,13 @@ export const Contact: React.FC = () => {
   return (
     <section id="contact" className="section contact-editorial">
       <div className="container">
-        <div className="contact-heading">
-          <p className="label">A good place to begin</p>
-          <h2>Let’s make<br /><span>something matter.</span></h2>
-          <p>Have a product idea, a complex workflow, or a role to discuss? Tell me what you’re working on.</p>
-        </div>
-
         <div className="contact-editorial-grid">
           <aside className="contact-direct">
+            <div className="contact-heading">
+              <p className="label">Start a conversation</p>
+              <h2>Have a project<br /><span>in mind?</span></h2>
+              <p>Tell me about your product, workflow, or the role you’re hiring for.</p>
+            </div>
             <span className="contact-kicker">Direct line</span>
             <a className="contact-direct-email" href={`mailto:${personalInfo.email}`}>{personalInfo.email}<FiArrowUpRight /></a>
             <p>Usually replying within one working day.</p>

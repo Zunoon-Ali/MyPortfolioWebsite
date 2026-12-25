@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
         <div className="footer-editorial-top footer-reveal">
           <div>
             <p className="label">Have something good in mind?</p>
-            <h2>Let’s build<br /><span>something lasting.</span></h2>
+            <h2>Let’s build<br /><span>something useful.</span></h2>
           </div>
           <a className="footer-email-cta" href={`mailto:${personalInfo.email}`}>
             <span>{personalInfo.email}</span><FiArrowUpRight aria-hidden="true" />
