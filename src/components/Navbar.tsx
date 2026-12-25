@@ -21,7 +21,6 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState<boolean>(false);
-  const [navHidden, setNavHidden] = useState<boolean>(false);
   const { activeSection, setActiveSection, isNavOpen, toggleNav, closeNav } =
     usePortfolioStore();
   const { personalInfo, navigation, sections } = usePortfolioContent();
@@ -45,20 +44,14 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
   }, []);
 
   useEffect(() => {
-    let previousY = window.scrollY;
     let ticking = false;
     const handleScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
         const currentY = window.scrollY;
-        const delta = currentY - previousY;
         setScrolled(currentY > 20);
-        // Hide only during intentional downward travel. Small trackpad/wheel jitter
-        // no longer makes the header flash in and out.
-        if (isNavOpen || currentY < 100 || delta < -4) setNavHidden(false);
-        else if (delta > 7 && currentY > 160) setNavHidden(true);
-        previousY = currentY;
+
 
         const scrollPos = currentY + 200;
         for (let i = links.length - 1; i >= 0; i--) {
@@ -92,7 +85,7 @@ export const Navbar: React.FC<{ theme?: 'dark' | 'light'; onToggleTheme?: () => 
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${navHidden ? 'nav-hidden' : ''}`}>
+      <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="navbar-inner">
           {/* Logo with /assets/logo.png */}
           <button

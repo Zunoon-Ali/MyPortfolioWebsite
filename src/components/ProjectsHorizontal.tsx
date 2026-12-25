@@ -12,19 +12,15 @@ gsap.registerPlugin(ScrollTrigger);
 const ProjectPreview: React.FC<{ project: FeaturedProject }> = ({ project }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   return (
-    <div className="project-visual-preview" data-project={project.id}>
-      <div className="project-visual-top"><span /><span /><span /><small>PRODUCT INTERFACE</small></div>
-      <div className="project-visual-layout">
-        <div className="project-visual-sidebar"><i /><i /><i /><i /></div>
-        <div className="project-visual-content">
-          <span className="project-visual-eyebrow">{project.category}</span>
-          <strong>{project.title}</strong>
-          <div className="project-visual-stats"><i /><i /><i /></div>
-          <div className="project-visual-chart"><i /><i /><i /><i /><i /><i /><i /></div>
-          <div className="project-visual-lines"><i /><i /><i /></div>
-        </div>
+    <div className="studio-project-art" data-project={project.id}>
+      <div className="studio-project-art-grid" aria-hidden="true" />
+      <div className="studio-project-art-type" aria-hidden="true">{project.number}</div>
+      <div className="studio-project-art-label">
+        <span>{project.category}</span>
+        <strong>{project.title}</strong>
+        <div>{project.techStack.slice(0, 3).map((tech) => <small key={tech}>{tech}</small>)}</div>
       </div>
-      {project.coverImage && <img className={`project-visual-cover${imageLoaded ? ' is-loaded' : ''}`} src={project.coverImage} alt={`${project.title} interface`} loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.remove(); }} />}
+      {project.coverImage && <img className={imageLoaded ? 'studio-art-image is-loaded' : 'studio-art-image'} src={project.coverImage} alt={project.title + ' interface'} loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
     </div>
   );
 };

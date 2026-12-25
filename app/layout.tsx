@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 import '../src/index.css';
+import '../src/studio.css';
 import PwaRegister from './pwa-register';
 
 const baseMetadata: Metadata = {
@@ -53,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: '#132337', colorScheme: 'dark light' };
+export const viewport: Viewport = { themeColor: '#21090d', colorScheme: 'dark light' };
 
 const jsonLd = {
   '@context': 'https://schema.org',

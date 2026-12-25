@@ -5,6 +5,19 @@ import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 
+// Local project screenshots provide an immediate preview when the CMS has no image.
+const localProjectImage = (title: string) => {
+  const matches: Array<[RegExp, string]> = [
+    [/nova gaming/i, '/assets/nova-hub.webp'],
+    [/taskflow/i, '/assets/taskflow.jpg'],
+    [/kovee/i, '/assets/kovee.png'],
+    [/focuslist/i, '/assets/focusList.png'],
+    [/frethos/i, '/assets/frethos.png'],
+    [/playlist|music streaming/i, '/assets/spotify.jpg'],
+  ];
+  return matches.find(([pattern]) => pattern.test(title))?.[1];
+};
+
 const ProjectInterfacePreview: React.FC<{ title: string; index: number }> = ({ title, index }) => {
   const kind = /nova/i.test(title) ? 'gaming' : /taskflow/i.test(title) ? 'tasks' : /kovee|gsap/i.test(title) ? 'editorial' : /focuslist/i.test(title) ? 'focus' : /frethos/i.test(title) ? 'store' : /playlist|music/i.test(title) ? 'music' : 'dashboard';
   return <span className={`mini-project-preview mini-project-ui-preview preview-${kind}`} aria-hidden="true" data-preview-index={index}>
@@ -72,7 +85,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
         <div className="mini-project-list">
           {otherProjects.map((item, index) => (
             <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="mini-project-card">
-              <ProjectInterfacePreview title={item.title} index={index} />
+              {(item.image || localProjectImage(item.title)) ? <span className="studio-side-image"><img src={item.image || localProjectImage(item.title)} alt={item.title + " interface"} loading="lazy" decoding="async" /></span> : <ProjectInterfacePreview title={item.title} index={index} />}
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>
