@@ -5,14 +5,14 @@ import { usePortfolioStore } from '../store/portfolioStore';
 import { usePortfolioContent } from './PortfolioContentProvider';
 
 export const WhatICanBuild = ({ template = 'service-grid' }: { template?: string }) => {
-  const { whatICanBuild: categories } = usePortfolioContent();
+  const { whatICanBuild: categories, visualSettings } = usePortfolioContent();
   const [selected, setSelected] = useState('');
   const [search, setSearch] = useState('');
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion() || visualSettings?.motion === 'off';
   const { quickInquireService } = usePortfolioStore();
   useEffect(() => {
     if (!categories.some((category) => category.id === selected)) setSelected(categories[0]?.id ?? '');
-  }, [categories, selected]);
+  }, [categories, selected, visualSettings?.motion]);
   const active = categories.find((category) => category.id === selected) ?? categories[0];
   if (!active) return null;
   const query = search.trim().toLowerCase();

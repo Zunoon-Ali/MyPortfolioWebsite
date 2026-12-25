@@ -1,4 +1,5 @@
 'use client';
+import { portfolioMotionIsOff } from '../lib/visualMotion';
 
 import Image from 'next/image';
 import React, { useEffect, useRef } from 'react';
@@ -8,6 +9,7 @@ export const HeroPortraitLens: React.FC = () => {
   const frameRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (portfolioMotionIsOff()) return;
     const frame = frameRef.current;
     if (!frame || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     let removeListeners = () => undefined;

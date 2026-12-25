@@ -6,7 +6,7 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 gsap.registerPlugin(ScrollTrigger);
 
 export const TechStack: React.FC = () => {
-  const { techStack: TECH_STACK } = usePortfolioContent();
+  const { techStack: TECH_STACK, visualSettings } = usePortfolioContent();
   const [category, setCategory] = useState('All tools');
   const categories = ['All tools', ...Array.from(new Set(TECH_STACK.map((item) => item.category)))];
   const visible = category === 'All tools' ? TECH_STACK : TECH_STACK.filter((item) => item.category === category);
@@ -14,7 +14,7 @@ export const TechStack: React.FC = () => {
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
-    if (prefersReducedMotion || !sectionRef.current) return;
+    if (visualSettings?.motion === 'off' || prefersReducedMotion || !sectionRef.current) return;
 
     const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
@@ -91,7 +91,7 @@ export const TechStack: React.FC = () => {
       cleanups.forEach((cleanup) => cleanup());
       ctx.revert();
     };
-  }, [TECH_STACK, category]);
+  }, [TECH_STACK, category, visualSettings?.motion]);
 
   return (
     <section id="stack" ref={sectionRef} className="section stack-studio">
@@ -124,7 +124,7 @@ export const TechStack: React.FC = () => {
                   <span className="mono text-xs text-[var(--clr-accent-2)]">{item.category}</span>
                   <span className="badge badge-accent">{item.badge}</span>
                 </div>
-                <h3 className="heading-md text-base mb-xs">{item.name}</h3>
+                <h3 className="heading-md text-base mb-xs" title={item.name}>{item.name}</h3>
                 <p className="body-sm mb-sm">{item.description}</p>
               </div>
 

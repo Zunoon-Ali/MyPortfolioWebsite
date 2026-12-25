@@ -1,3 +1,4 @@
+import { portfolioMotionIsOff } from '../lib/visualMotion';
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -20,6 +21,7 @@ export const DiagonalMarquee: React.FC<{ template?: string }> = ({ template = 'd
   const trackRef2 = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (portfolioMotionIsOff()) return;
     if (!trackRef1.current || !trackRef2.current) return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
 

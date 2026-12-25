@@ -1,6 +1,7 @@
 import type { PortfolioData, FeaturedProject } from '../types/portfolio';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { normalizeSectionSettings } from '../data/sectionRegistry';
+import { normalizeVisualSettings } from '../data/visualSettings';
 
 type Entry = Record<string, unknown>;
 const isEntry = (value: unknown): value is Entry => Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -33,6 +34,7 @@ function normalizeProjects(value: unknown): FeaturedProject[] {
       githubUrl: typeof item.githubUrl === 'string' ? item.githubUrl : '',
       badge: asString(item.badge, asString(item.category, base?.badge ?? 'Project')),
       coverImage: typeof item.coverImage === 'string' ? item.coverImage : null,
+      coverVideo: typeof item.coverVideo === 'string' ? item.coverVideo : null,
       gallery: asList(item.gallery).filter((image): image is string => typeof image === 'string'),
       featured: item.featured !== false,
       displayOrder: typeof item.displayOrder === 'number' ? item.displayOrder : index,
@@ -109,6 +111,7 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
 
   return {
     ...base,
+    visualSettings: normalizeVisualSettings(content.theme),
     personalInfo: {
       ...base.personalInfo,
       ...profile,

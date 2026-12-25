@@ -8,10 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const About: React.FC<{ template?: string }> = ({ template = 'profile-split' }) => {
   const aboutRef = useRef<HTMLElement | null>(null);
-  const { experience = [], education = [], personalInfo, techStack } = usePortfolioContent();
+  const { experience = [], education = [], personalInfo, techStack, visualSettings } = usePortfolioContent();
   const currentEducation = education[0];
 
   useEffect(() => {
+    if (visualSettings?.motion === 'off') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches || !aboutRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.about-credential-card', { y: 34, opacity: 0.25 }, {
@@ -32,7 +33,7 @@ export const About: React.FC<{ template?: string }> = ({ template = 'profile-spl
       });
     }, aboutRef);
     return () => ctx.revert();
-  }, []);
+  }, [visualSettings?.motion]);
 
   return (
     <section id="about" ref={aboutRef} data-template={template} className="section bg-[var(--clr-bg)]">

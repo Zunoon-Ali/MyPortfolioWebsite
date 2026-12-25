@@ -8,12 +8,12 @@ gsap.registerPlugin(ScrollTrigger);
 const ICONS = [FiCpu, FiServer, FiLayers, FiDatabase];
 
 export function Capabilities({ template = 'active-stack' }: { template?: string }) {
-  const { capabilities } = usePortfolioContent();
+  const { capabilities, visualSettings } = usePortfolioContent();
   const [selected, setSelected] = useState('');
   const root = useRef<HTMLElement>(null);
   const active = capabilities.find((item) => item.id === selected) ?? capabilities[0];
   useEffect(() => {
-    if (!root.current || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
+    if (!root.current || visualSettings?.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
     const ctx = gsap.context(() => {
       gsap.from('.capability-option', {
         y: 18, opacity: .8, stagger: .05, duration: .65, ease: 'power2.out',
@@ -21,14 +21,14 @@ export function Capabilities({ template = 'active-stack' }: { template?: string 
       });
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [visualSettings?.motion]);
   if (!active) return null;
   return (
     <section id="capabilities" ref={root} data-template={template} className="section capability-studio">
       <div className="container">
         <div className="studio-section-heading">
           <div><div className="label">Core engineering</div><h2>Specialized capabilities.</h2></div>
-          <p>Explore the disciplines behind the products I build.</p>
+          <p className="capability-heading-copy">Explore the disciplines behind the products I build.</p>
         </div>
         <div className="capability-workspace">
           <div className="capability-options" aria-label="Engineering disciplines">

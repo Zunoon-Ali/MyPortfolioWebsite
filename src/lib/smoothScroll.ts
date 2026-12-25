@@ -7,7 +7,7 @@ export function scrollToPosition(destination: number) {
   stopListening?.();
   const start = window.scrollY;
   const end = Math.max(0, Math.min(destination, document.documentElement.scrollHeight - window.innerHeight));
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(end - start) < 2) {
+  if (document.querySelector('.portfolio-root')?.getAttribute('data-motion') === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(end - start) < 2) {
     window.scrollTo(0, end);
     return;
   }
@@ -32,6 +32,15 @@ export function scrollToPosition(destination: number) {
     else listen();
   };
   frame = requestAnimationFrame(tick);
+}
+
+export function scrollToPreviousSection() {
+  if (typeof window === 'undefined') return;
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.portfolio-section-shell, .portfolio-footer'));
+  if (!sections.length) return scrollToPosition(0);
+  const current = window.scrollY + 120;
+  const previous = [...sections].reverse().find((section) => section.offsetTop < current - 140);
+  scrollToPosition(previous?.offsetTop ?? 0);
 }
 
 export function scrollToSection(id: string) {

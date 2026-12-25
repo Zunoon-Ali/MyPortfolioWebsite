@@ -1,4 +1,5 @@
 'use client';
+import { portfolioMotionIsOff } from '../lib/visualMotion';
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -11,16 +12,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const Footer: React.FC = () => {
   const footerRef = useRef<HTMLElement | null>(null);
-  const { personalInfo } = usePortfolioContent();
+  const { personalInfo, visualSettings } = usePortfolioContent();
 
   useEffect(() => {
+    if (portfolioMotionIsOff()) return;
     const footer = footerRef.current;
-    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
+    if (!footer || visualSettings?.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.footer-reveal', { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: footer, start: 'top 82%', toggleActions: 'play none none reverse' } });
     }, footer);
     return () => ctx.revert();
-  }, []);
+  }, [visualSettings?.motion]);
 
   return (
     <footer ref={footerRef} className="footer-editorial">

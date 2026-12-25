@@ -10,7 +10,7 @@ import { ProjectMedia, ProjectSymbol, safeMediaUrl } from './ProjectMedia';
 gsap.registerPlugin(ScrollTrigger);
 
 export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { template?: string }) {
-  const { featuredProjects: projects } = usePortfolioContent();
+  const { featuredProjects: projects, visualSettings } = usePortfolioContent();
   const { openProject } = usePortfolioStore();
   const section = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -37,7 +37,7 @@ export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { templ
     };
     rail.addEventListener('scroll', update, { passive: true });
     const media = gsap.matchMedia();
-    media.add('(min-width: 1050px) and (min-height: 740px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    if (visualSettings?.motion !== 'off') media.add('(min-width: 1050px) and (min-height: 740px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       if (!distance()) return;
       const pin = ScrollTrigger.create({
         trigger: root, start: 'top top', end: () => '+=' + distance(),
@@ -49,7 +49,7 @@ export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { templ
     });
     update();
     return () => { rail.removeEventListener('scroll', update); media.revert(); trigger.current = null; };
-  }, [projects]);
+  }, [projects, visualSettings?.motion]);
 
   const go = (direction: number) => {
     const rail = viewport.current;
@@ -60,9 +60,9 @@ export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { templ
     const left = Math.min(max, cards[index].offsetLeft - cards[0].offsetLeft);
     if (trigger.current && max) {
       const pin = trigger.current;
-      window.scrollTo({ top: pin.start + (pin.end - pin.start) * left / max, behavior: 'smooth' });
+      window.scrollTo({ top: pin.start + (pin.end - pin.start) * left / max, behavior: visualSettings?.motion === 'off' ? 'instant' : 'smooth' });
     } else {
-      rail.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      rail.scrollTo({ left, behavior: visualSettings?.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   };
 
@@ -84,7 +84,7 @@ export function ProjectsHorizontal({ template = 'horizontal-showcase' }: { templ
             <div className="work-reel-copy">
               <ProjectSymbol category={project.category} title={project.title} />
               <p className="studio-kicker">{project.category}</p>
-              <h3>{project.title}</h3>
+              <h3 title={project.title}>{project.title}</h3>
               <p className="work-reel-subtitle">{project.subtitle}</p>
               <div className="work-reel-tech">{project.techStack.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
               <div className="project-actions">

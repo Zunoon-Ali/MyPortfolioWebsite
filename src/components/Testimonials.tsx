@@ -1,4 +1,5 @@
 'use client';
+import { portfolioMotionIsOff } from '../lib/visualMotion';
 
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
@@ -8,10 +9,11 @@ import { usePortfolioContent } from './PortfolioContentProvider';
 gsap.registerPlugin(ScrollTrigger);
 
 export function Testimonials() {
-  const { testimonials = [] } = usePortfolioContent();
+  const { testimonials = [], visualSettings } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (portfolioMotionIsOff()) return;
     if (!testimonials.length || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches || !sectionRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo('.testimonial-card', { y: 30, opacity: 0.25 }, {
@@ -20,7 +22,7 @@ export function Testimonials() {
       });
     }, sectionRef);
     return () => ctx.revert();
-  }, [testimonials.length]);
+  }, [testimonials.length, visualSettings?.motion]);
 
   if (!testimonials.length) return null;
   return (

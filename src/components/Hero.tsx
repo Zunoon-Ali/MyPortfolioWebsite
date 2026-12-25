@@ -14,21 +14,21 @@ const DISCIPLINES = [
 ];
 
 export function Hero({ theme = 'dark', onToggleTheme }: { theme?: 'dark' | 'light'; onToggleTheme?: () => void }) {
-  const { personalInfo } = usePortfolioContent();
+  const { personalInfo, visualSettings } = usePortfolioContent();
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const element = root.current;
-    if (!element || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 800px), (pointer: coarse)').matches) return;
+    if (!element || visualSettings?.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 800px), (pointer: coarse)').matches) return;
     const ctx = gsap.context(() => {
-      const timeline = gsap.timeline({ delay: .45, defaults: { ease: 'power3.out' } });
-      timeline.from('.hero-back-name', { clipPath: 'inset(0 100% 0 0)', y: 18, duration: 1.1 })
+      const timeline = gsap.timeline({ delay: visualSettings?.intro ? .45 : .08, defaults: { ease: 'power3.out' } });
+      timeline.from('.hero-back-name', { clipPath: visualSettings?.motion === 'subtle' ? 'inset(0 0 0 0)' : 'inset(0 100% 0 0)', opacity: .5, y: 12, duration: visualSettings?.motion === 'subtle' ? .4 : 1.1 })
         .from('.hero-center-image', { y: 32, opacity: .35, duration: .95 }, '-=.75')
         .from('.hero-enter', { y: 14, opacity: .65, duration: .65, stagger: .075 }, '-=.55');
     }, element);
     return () => ctx.revert();
-  }, []);
+  }, [visualSettings?.motion, visualSettings?.intro]);
 
   return (
     <section id="top" ref={root} className="studio-hero hero-stage">

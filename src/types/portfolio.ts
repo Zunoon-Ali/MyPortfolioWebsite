@@ -163,6 +163,7 @@ export interface WhatICanBuildCategory {
 // ==========================================================================
 
 export interface PortfolioData {
+  visualSettings?: import('../data/visualSettings').VisualSettings;
   personalInfo: PersonalInfo;
   featuredProjects: FeaturedProject[];
   otherProjects: OtherProject[];

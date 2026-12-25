@@ -10,11 +10,12 @@ const STEP_COLORS = ['var(--signal)'];
 const STEP_ICONS = [FiSearch, FiLayers, FiCode, FiCheckSquare];
 
 export const Approach: React.FC<{ template?: string }> = ({ template = 'approach-timeline' }) => {
-  const { developmentApproach: DEVELOPMENT_APPROACH } = usePortfolioContent();
+  const { developmentApproach: DEVELOPMENT_APPROACH, visualSettings } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState<number>(0);
 
   useEffect(() => {
+    if (visualSettings?.motion === 'off') return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches;
     if (prefersReducedMotion || !sectionRef.current) return;
 
@@ -46,7 +47,7 @@ export const Approach: React.FC<{ template?: string }> = ({ template = 'approach
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [DEVELOPMENT_APPROACH]);
+  }, [DEVELOPMENT_APPROACH, visualSettings?.motion]);
 
   return (
     <section

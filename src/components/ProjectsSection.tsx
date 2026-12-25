@@ -5,15 +5,16 @@ import { FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolioContent } from './PortfolioContentProvider';
 import { observeMobileProjectCards } from '../lib/mobileScrollReveal';
 import { ProjectMedia, ProjectSymbol, safeMediaUrl } from './ProjectMedia';
+import Link from 'next/link';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'workshop-list' }) => {
-  const { otherProjects } = usePortfolioContent();
+  const { otherProjects, visualSettings } = usePortfolioContent();
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || visualSettings?.motion === 'off') return;
     const stopMobileReveals = observeMobileProjectCards(sectionRef.current, '.mini-project-card');
     if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 767px)').matches) return stopMobileReveals;
     const cleanups: Array<() => void> = [];
@@ -39,7 +40,7 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
       });
     }, sectionRef);
     return () => { stopMobileReveals(); cleanups.forEach((cleanup) => cleanup()); ctx.revert(); };
-  }, [otherProjects]);
+  }, [otherProjects, visualSettings?.motion]);
 
   if (!otherProjects.length) return null;
 
@@ -51,26 +52,28 @@ export const ProjectsSection: React.FC<{ template?: string }> = ({ template = 'w
             <div className="label mb-xs">Small Builds &amp; Experiments</div>
             <h2 className="heading-lg">More from the workshop</h2>
           </div>
-          <p className="body-md">A few focused interfaces and interactive explorations.</p>
+          <div className="other-work-heading-action"><p className="body-md">A few focused interfaces and interactive explorations.</p><Link className="portfolio-archive-link" href="/projects">Explore all builds <FiArrowUpRight /></Link></div>
         </div>
 
         <div className="mini-project-list">
-          {otherProjects.map((item, index) => (
+          {otherProjects.slice(0, 4).map((item, index) => (
             <article key={item.title} className="mini-project-card">
               <ProjectMedia image={item.image} video={item.video} title={item.title} />
               <ProjectSymbol title={item.title} />
               <span className="mini-project-index">0{index + 1} / SIDE PROJECT</span>
               <div className="mini-project-main">
                 <div>
-                  <h3 className="mini-project-title">{item.title}</h3>
+                  <h3 className="mini-project-title" title={item.title}>{item.title}</h3>
                   <p className="mini-project-desc">{item.description}</p>
                 </div>
                 <FiArrowUpRight aria-hidden="true" />
               </div>
               <div className="mini-project-footer">
-                {item.tech.map((technology) => <span key={technology} className="project-tech-tag">{technology}</span>)}
+                <div className="mini-project-tags">{item.tech.map((technology) => <span key={technology} className="project-tech-tag">{technology}</span>)}</div>
+                <div className="mini-project-links">
                 {safeMediaUrl(item.link) && <a className="mini-project-link" href={safeMediaUrl(item.link)} target="_blank" rel="noopener noreferrer">Open project <FiArrowUpRight /></a>}
                 {safeMediaUrl(item.githubUrl) && <a className="mini-project-link" href={safeMediaUrl(item.githubUrl)} target="_blank" rel="noopener noreferrer">GitHub <FiArrowUpRight /></a>}
+                </div>
               </div>
             </article>
           ))}

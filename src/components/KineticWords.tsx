@@ -1,3 +1,4 @@
+import { portfolioMotionIsOff } from '../lib/visualMotion';
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,6 +17,7 @@ export const KineticWords: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (portfolioMotionIsOff()) return;
     const container = containerRef.current;
     if (!container) return;
 

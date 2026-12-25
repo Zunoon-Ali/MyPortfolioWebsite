@@ -26,6 +26,7 @@ import { Credentials } from './components/Credentials';
 import { Loader } from './components/Loader';
 import { DEFAULT_SECTION_SETTINGS, type PortfolioSection } from './data/sectionRegistry';
 import { usePortfolioContent } from './components/PortfolioContentProvider';
+import { DEFAULT_VISUAL_SETTINGS } from './data/visualSettings';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,10 +50,10 @@ const renderSection = (section: PortfolioSection, theme: 'dark' | 'light', onTog
 };
 
 const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
-  const { sections } = usePortfolioContent();
+  const { sections, visualSettings = DEFAULT_VISUAL_SETTINGS } = usePortfolioContent();
   const sectionSettings = sections?.length ? sections : DEFAULT_SECTION_SETTINGS;
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (visualSettings.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const headings = document.querySelectorAll<HTMLElement>('.portfolio-root .heading-lg:not(.gsap-intro-text), .portfolio-root .studio-section-heading h2, .portfolio-root .contact-heading h2, .portfolio-root .footer-editorial-top h2');
     const details = document.querySelectorAll<HTMLElement>('.studio-principles article, .studio-service-detail, .credential-card');
     const cards = document.querySelectorAll<HTMLElement>('.work-reel-copy, .capability-detail, .faq-item, .contact-form-panel');
@@ -84,9 +85,11 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
     details.forEach((detail) => observer.observe(detail));
     cards.forEach((card) => observer.observe(card));
     return () => { observer.disconnect(); animations.forEach((animation) => animation.revert()); entrances.forEach((animation) => animation.cancel()); };
-  }, [sectionSettings]);
-  return <div className="portfolio-root" data-theme={theme} suppressHydrationWarning>
-    <Loader />
+  }, [sectionSettings, visualSettings.motion]);
+  return <div className="portfolio-root" data-theme={theme} data-palette={visualSettings.palette}
+    data-type={visualSettings.typography} data-motion={visualSettings.motion}
+    style={{ '--desktop-card-count': visualSettings.cardsPerRow } as React.CSSProperties} suppressHydrationWarning>
+    {visualSettings.intro && visualSettings.motion !== 'off' && <Loader />}
     <Navbar theme={theme} onToggleTheme={onToggleTheme} />
     <main id="main-content">
       {sectionSettings.filter((section) => section.visible && section.id !== 'footer' && section.id !== 'journal').map((section) => (
@@ -96,7 +99,7 @@ const PortfolioExperience: React.FC<{ theme: 'dark' | 'light'; onToggleTheme: ()
           data-cms-section={section.id}
           data-background={section.background}
           data-animation={section.animationPreset}
-          style={{ '--cms-accent': section.accent?.toLowerCase() === '#d88948' ? '#d2f36b' : section.accent } as React.CSSProperties}
+          style={{ '--cms-accent': ['#d88948','#d2f36b'].includes(section.accent?.toLowerCase()) ? 'var(--signal)' : section.accent } as React.CSSProperties}
         >
           {renderSection(section, theme, onToggleTheme)}
         </div>
