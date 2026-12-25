@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { createAdminSession } from '@/lib/adminAuth';
+import { createAdminSession, getAdminSessionSecret } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { adminUsers } from '@/lib/schema';
 import { getSiteOrigin } from '@/lib/siteOrigin';
@@ -56,7 +56,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/admin?error=unauthorized_email`);
   }
 
-  const secret = process.env.ADMIN_PASSWORD || process.env.AUTH_GOOGLE_SECRET || 'portfolio-admin-secret';
+  const secret = getAdminSessionSecret();
+  if (!secret) return NextResponse.redirect(`${origin}/admin?error=google_not_configured`);
   const response = NextResponse.redirect(`${origin}/admin`);
   response.cookies.set('portfolio-admin', createAdminSession(secret), {
     httpOnly: true,

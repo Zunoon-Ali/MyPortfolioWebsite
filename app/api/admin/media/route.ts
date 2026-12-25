@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { siteContent } from '@/lib/schema';
-import { isAdminSessionValid } from '@/lib/adminAuth';
+import { getAdminSessionSecret, isAdminSessionValid } from '@/lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ function safeFileName(value: string) {
 }
 
 export async function POST(request: Request) {
-  if (!isAdminSessionValid((await cookies()).get('portfolio-admin')?.value, process.env.ADMIN_PASSWORD)) {
+  if (!isAdminSessionValid((await cookies()).get('portfolio-admin')?.value, getAdminSessionSecret())) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }
 

@@ -1189,17 +1189,15 @@ html { scroll-snap-type:y proximity; scroll-padding-top:88px; }
 .portfolio-root[data-theme] .mini-project-tags { flex-wrap:wrap; overflow:visible; padding:2px 0; min-height:26px; }
 .portfolio-root[data-theme] .project-archive-search { transition:border-color .2s,box-shadow .2s; }
 .portfolio-root[data-theme] .project-archive-search:focus-within {
-  border-color:var(--signal); box-shadow:0 0 0 3px color-mix(in srgb,var(--signal) 22%,transparent);
+  border-color:var(--signal); outline:2px solid var(--signal); outline-offset:3px;
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--signal) 12%,transparent);
 }
 .portfolio-root[data-theme] .project-archive-search input {
-  min-height:40px; padding:9px 12px; border:1px solid var(--line) !important; border-radius:7px;
-  outline:0 !important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 50%,transparent);
-  background:var(--ink) !important; color:var(--paper) !important; transition:border-color .18s,box-shadow .18s;
+  min-height:40px; padding:9px 4px; border:0 !important; border-radius:0;
+  outline:0 !important; box-shadow:none !important;
+  background:transparent !important; color:var(--paper) !important;
 }
-.portfolio-root[data-theme] .project-archive-search input:focus-visible {
-  border-color:var(--signal) !important;
-  box-shadow:inset 0 0 0 1px var(--signal),0 0 0 2px color-mix(in srgb,var(--signal) 20%,transparent);
-}
+.portfolio-root[data-theme] .project-archive-search input:focus-visible { outline:0 !important; box-shadow:none !important; }
 .portfolio-root[data-theme] .project-archive-search input::placeholder { color:var(--quiet); opacity:1; }
 /* The terminal gets a little breathing room and uses the same green tokens. */
 .portfolio-root[data-theme] .linux-terminal-window {

@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { and, desc, eq, gt } from 'drizzle-orm';
-import { createAdminSession } from '@/lib/adminAuth';
+import { createAdminSession, getAdminSessionSecret } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
 import { sendOtpEmail } from '@/lib/mailer';
 import { verifyPassword } from '@/lib/passwordHash';
@@ -46,7 +46,8 @@ export async function POST(request: NextRequest) {
 
     await db.update(otpCodes).set({ used: true }).where(eq(otpCodes.id, validOtp.id));
 
-    const secret = process.env.ADMIN_PASSWORD || process.env.AUTH_GOOGLE_SECRET || 'portfolio-admin-secret';
+    const secret = getAdminSessionSecret();
+    if (!secret) return NextResponse.json({ error: 'Admin session secret is not configured.' }, { status: 500 });
     const response = NextResponse.json({ ok: true, email });
     response.cookies.set('portfolio-admin', createAdminSession(secret), {
       httpOnly: true,

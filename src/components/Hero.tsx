@@ -42,7 +42,7 @@ export function Hero({ theme = 'dark', onToggleTheme }: { theme?: 'dark' | 'ligh
       <div className="hero-stage-scene">
         <div className="hero-back-name" aria-hidden="true">{personalInfo.name}</div>
         <div className="hero-center-image">
-          <Image src="/assets/zunoon-studio.webp" alt={personalInfo.name} fill priority sizes="(max-width: 700px) 75vw, 43vw" />
+          <Image src="/assets/zunoon-professional-portrait.png" alt={personalInfo.name} fill priority sizes="(max-width: 700px) 75vw, 43vw" />
         </div>
         <div className="hero-stage-left hero-enter">
           <p className="hero-stage-label"><i /> {personalInfo.availability}</p>

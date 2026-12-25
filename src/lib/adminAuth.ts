@@ -2,6 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const COOKIE_TTL_MS = 8 * 60 * 60 * 1000;
 
+/** Keep session signing and verification on the same configured server secret. */
+export function getAdminSessionSecret() {
+  return process.env.ADMIN_PASSWORD || process.env.AUTH_GOOGLE_SECRET;
+}
+
 export function createAdminSession(secret: string) {
   const expires = String(Date.now() + COOKIE_TTL_MS);
   const signature = createHmac('sha256', secret).update(expires).digest('base64url');

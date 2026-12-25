@@ -5,11 +5,11 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { siteContent } from '@/lib/schema';
 import { blogPosts } from '@/lib/schema';
-import { isAdminSessionValid } from '@/lib/adminAuth';
+import { getAdminSessionSecret, isAdminSessionValid } from '@/lib/adminAuth';
 
 export const runtime = 'nodejs';
 async function authorized() {
-  const expected = process.env.ADMIN_PASSWORD;
+  const expected = getAdminSessionSecret();
   return isAdminSessionValid((await cookies()).get('portfolio-admin')?.value, expected);
 }
 
